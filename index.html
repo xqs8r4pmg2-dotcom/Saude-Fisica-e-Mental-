@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="theme-color" content="#0E7C6B">
+<meta name="apple-mobile-web-app-title" content="Saúde 365">
+<title>Saúde 365</title>
+<script>(function(){try{var t=localStorage.getItem('saude365_theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#F3F7F5; --card:#FFFFFF; --ink:#1B2B28; --sub:#5D6F6B; --line:#E2EAE7;
+  --teal:#0E7C6B; --teal-soft:#E3F1EE;
+  --c-pa:#C24941; --c-fc:#D07137; --c-sono:#5560A4; --c-ali:#A8821F;
+  --c-exe:#2E7D4F; --c-men:#7A5AA6; --c-sup:#3C7EA6;
+  --c-peso:#B36B2E; --c-glic:#B23E7A;
+  --r:14px;
+}
+html[data-theme="dark"]{
+  --bg:#0F1614; --card:#182420; --ink:#E8F2EF; --sub:#93A6A0; --line:#2A3833;
+  --teal:#33C7AC; --teal-soft:#153029;
+  --c-exe:#4CAF74; --c-sup:#5AA0D6; --c-men:#A88AD9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+}
+header{
+  padding:18px 18px 10px; background:var(--bg);
+}
+.brand{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+.today{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.screen{display:none;padding:0 14px 20px}
+.screen.active{display:block}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:14px 14px; margin-bottom:12px;
+}
+.card h2{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.tappable{cursor:pointer}
+.tappable:active{opacity:.6}
+.stale-note{font-size:12px;color:#B3352C;margin-top:6px}
+.stat .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sub)}
+.dot{width:8px;height:8px;border-radius:50%}
+.stat .val{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .val small{font-size:13px;font-weight:600;color:var(--sub)}
+.stat .when{font-size:12px;color:var(--sub);margin-top:2px}
+.empty{color:var(--sub);font-size:14px}
+.insight{
+  background:var(--teal-soft); border:1px solid #C8E4DE; border-radius:var(--r);
+  padding:12px 14px; margin-bottom:12px; font-size:14px; color:#0B5E52;
+}
+.insight b{font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn-primary{
+  width:100%; padding:15px; border:none; border-radius:var(--r);
+  background:var(--teal); color:#fff; font-size:17px; font-weight:700;
+}
+.btn-primary:active{opacity:.85}
+.btn-ghost{
+  padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+  background:var(--card); color:var(--ink); font-size:14px; font-weight:600;
+}
+.btn-mini{
+  padding:6px 10px; border:1px solid var(--line); border-radius:8px;
+  background:var(--card); color:var(--teal); font-size:13px; font-weight:700;
+}
+.btn-danger{color:#B3352C;border-color:#EBD2CF}
+/* form */
+label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 5px}
+input[type=text],input[type=number],input[type=date],input[type=time],textarea,select{
+  width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px;
+  font:inherit; background:#fff; color:var(--ink);
+}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.pa-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.pa-row input{flex:1}
+.pa-row .x{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#B3352C;font-weight:700}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.mood{
+  flex:1; min-width:56px; padding:9px 4px; border:1px solid var(--line); border-radius:10px;
+  background:#fff; text-align:center; font-size:13px; font-weight:600; color:var(--sub);
+}
+.mood span{display:block;font-size:20px}
+.mood.sel{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.section-tag{display:flex;align-items:center;gap:7px;margin:18px 0 2px}
+.section-tag .dot{width:9px;height:9px}
+.section-tag b{font-size:14px}
+/* history */
+details{border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin-bottom:10px;overflow:hidden}
+summary{padding:12px 14px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary .n{font-size:12px;font-weight:700;color:var(--sub);background:var(--bg);border-radius:20px;padding:2px 9px}
+.month{border-top:1px solid var(--line)}
+.month>summary{font-size:14px;padding-left:20px}
+.day{border-top:1px solid var(--line);padding:10px 14px 12px 26px}
+.day h4{font-size:13px;color:var(--teal);margin-bottom:6px}
+.entry{border-left:3px solid var(--line);padding:6px 0 6px 10px;margin-bottom:8px}
+.entry .et{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;gap:8px}
+.entry .eb{font-size:14px;margin-top:2px;white-space:pre-wrap}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;color:#fff;margin-right:6px}
+/* nav */
+nav{
+  position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10;
+}
+nav button{
+  flex:1;padding:9px 0 7px;border:none;background:none;color:var(--sub);
+  font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+nav button .ic{font-size:20px;line-height:1}
+nav button.on{color:var(--teal)}
+svg.spark{width:100%;height:64px;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+/* analises */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px 0;border:none;background:none;border-radius:9px;font-size:14px;font-weight:700;color:var(--sub)}
+.seg button.on{background:var(--teal);color:#fff}
+svg.chart{width:100%;height:170px;display:block;touch-action:pan-y}
+.chart-hint{font-size:11px;color:var(--sub);margin-top:2px}
+.avg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.comp{width:100%;border-collapse:collapse;font-size:14px}
+.comp th{font-size:12px;color:var(--sub);text-align:right;font-weight:700;padding:6px 4px;border-bottom:1px solid var(--line)}
+.comp th:first-child{text-align:left}
+.comp td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.comp td:first-child{text-align:left;font-weight:600}
+.comp tr:last-child td{border-bottom:none}
+.up{color:#B3352C;font-weight:700}
+.down{color:#2E7D4F;font-weight:700}
+.same{color:var(--sub)}
+.notice{background:#FFF7E8;border:1px solid #F0DFB8;border-radius:var(--r);padding:10px 12px;font-size:13px;color:#7A611F;margin-bottom:12px;display:none}
+.searchbar{display:flex;gap:8px;margin-bottom:12px}
+.searchbar input{flex:1}
+.result-hl{background:#FFE9A8;color:#1B2B28;border-radius:3px}
+.footer-tools{display:flex;gap:8px;margin-top:6px}
+@media (prefers-reduced-motion:no-preference){
+  .screen.active{animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+}
+/* Relatório para impressão / salvar como PDF */
+.rp-h1{font-size:20px;font-weight:800;margin-bottom:2px}
+.rp-h1 small{display:block;font-size:14px;font-weight:600;color:#5D6F6B}
+.rp-meta{font-size:13px;color:#5D6F6B;margin-bottom:14px}
+.rp-section-title{font-size:14px;font-weight:800;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid #1B2B28}
+.rp-section-title small{font-weight:600;color:#5D6F6B;font-size:12px}
+table.rp-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+table.rp-table th,table.rp-table td{border:1px solid #ccc;padding:4px 6px;text-align:left}
+table.rp-table th{background:#F0F0F0}
+table.rp-table td small,table.rp-table th small{display:block;color:#666;font-size:10px}
+.rp-avg-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.rp-avg-box{border:1px solid #ccc;border-radius:6px;padding:8px;text-align:center}
+.rp-avg-box .l{font-size:10px;color:#666}
+.rp-avg-box .l small{display:block}
+.rp-avg-box .v{font-size:16px;font-weight:800;margin-top:2px}
+@media print{
+  body *{visibility:hidden}
+  #printReport, #printReport *{visibility:visible}
+  #printReport{position:absolute;left:0;top:0;width:100%;padding:0;background:#fff}
+  #printReport, #printReport *{color:#1B2B28 !important;background-color:transparent !important}
+  nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Saúde 365</div>
+  <div class="today" id="todayLabel"></div>
+</header>
+
+<div class="notice" id="memNotice">
+  ⚠️ Este navegador não permitiu salvar dados permanentes. Os registros valem só para esta sessão. Baixe o arquivo e abra no navegador do celular para gravação permanente.
+</div>
+
+<!-- ============ HOJE ============ -->
+<section class="screen active" id="scr-hoje">
+  <div id="insights"></div>
+  <div class="grid2">
+    <div class="stat" id="cardPA"><div class="lab"><span class="dot" style="background:var(--c-pa)"></span>Pressão</div><div class="val" id="lastPA">—</div><div class="when" id="lastPAw"></div></div>
+    <div class="stat" id="cardFC"><div class="lab"><span class="dot" style="background:var(--c-fc)"></span>Freq. cardíaca</div><div class="val" id="lastFC">—</div><div class="when" id="lastFCw"></div></div>
+    <div class="stat" id="cardSono"><div class="lab"><span class="dot" style="background:var(--c-sono)"></span>Sono</div><div class="val" id="lastSono">—</div><div class="when" id="lastSonow"></div></div>
+    <div class="stat" id="cardExe"><div class="lab"><span class="dot" style="background:var(--c-exe)"></span>Treino</div><div class="val" id="lastExe" style="font-size:16px">—</div><div class="when" id="lastExew"></div></div>
+  </div>
+  <div class="grid2" id="grid2Extra" style="display:none;margin-top:10px">
+    <div class="stat" id="cardPeso" style="display:none"><div class="lab"><span class="dot" style="background:var(--c-peso)"></span>Peso</div><div class="val" id="lastPeso">—</div><div class="when" id="lastPesow"></div></div>
+    <div class="stat" id="cardGlic" style="display:none"><div class="lab"><span class="dot" style="background:var(--c-glic)"></span>Glicose</div><div class="val" id="lastGlic">—</div><div class="when" id="lastGlicw"></div></div>
+  </div>
+  <div class="card" id="cardAli" style="margin-top:12px">
+    <h2>Última refeição</h2>
+    <div id="lastAli" class="empty">Nenhum registro ainda.</div>
+    <div id="aliStale"></div>
+  </div>
+  <div class="card" id="paCard" style="display:none">
+    <h2>Pressão — últimos 14 registros</h2>
+    <svg class="spark" id="paSpark" viewBox="0 0 300 64" preserveAspectRatio="none"></svg>
+    <div class="legend"><span><i style="background:var(--c-pa)"></i>Sistólica</span><span><i style="background:var(--c-sono)"></i>Diastólica</span></div>
+  </div>
+  <button class="btn-primary" onclick="newRecord()">＋ Novo registro</button>
+  <div class="footer-tools">
+    <button class="btn-ghost" onclick="exportData()">⬇︎ Backup (JSON)</button>
+    <button class="btn-ghost" onclick="document.getElementById('importFile').click()">⬆︎ Restaurar</button>
+    <input type="file" id="importFile" accept=".json,application/json,text/plain" style="display:none" onchange="importData(this)">
+  </div>
+  <button class="btn-ghost" id="themeToggleBtn" style="width:100%;margin-top:8px" onclick="toggleTheme()">🌙 Modo escuro</button>
+  <div id="offlineStatus" style="font-size:12px;color:var(--sub);text-align:center;margin-top:10px">Verificando modo offline…</div>
+</section>
+
+<!-- ============ NOVO ============ -->
+<section class="screen" id="scr-novo">
+  <div class="card">
+    <div class="row">
+      <div><label for="fData">Data</label><input type="date" id="fData"></div>
+      <div><label for="fHora">Hora</label><input type="time" id="fHora"></div>
+    </div>
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-pa)"></span><b>Pressão arterial</b></div>
+    <div id="paList"></div>
+    <button class="btn-mini" onclick="addPARow()">＋ adicionar medição</button>
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-fc)"></span><b>Frequência cardíaca</b></div>
+    <div id="fcList"></div>
+    <button class="btn-mini" onclick="addFCRow()">＋ adicionar medição</button>
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-peso)"></span><b>Peso</b></div>
+    <input type="number" id="fPeso" inputmode="decimal" step="0.1" placeholder="kg">
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-glic)"></span><b>Glicose</b></div>
+    <input type="number" id="fGlic" inputmode="numeric" placeholder="mg/dL">
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-sono)"></span><b>Sono</b></div>
+    <div class="row">
+      <div><label for="fSonoH">Horas</label><input type="number" id="fSonoH" inputmode="numeric" min="0" max="23" placeholder="7"></div>
+      <div><label for="fSonoM">Minutos</label><input type="number" id="fSonoM" inputmode="numeric" min="0" max="59" placeholder="30"></div>
+      <div><label for="fSonoQ">Qualidade</label>
+        <select id="fSonoQ"><option value="">—</option><option>Ótimo</option><option>Bom</option><option>Regular</option><option>Ruim</option></select>
+      </div>
+    </div>
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-ali)"></span><b>Alimentação</b></div>
+    <textarea id="fAli" placeholder="Ex.: 3 onigiris, 2 ovos cozidos, salada, barra inバー 15g…"></textarea>
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-exe)"></span><b>Exercícios</b></div>
+    <textarea id="fExe" placeholder="Ex.: Superiores — supino máquina 3×10, remada 3×12… (60 min)"></textarea>
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-sup)"></span><b>Suplementos</b></div>
+    <input type="text" id="fSup" placeholder="Ex.: B12, D3, K2">
+
+    <div class="section-tag"><span class="dot" style="background:var(--c-men)"></span><b>Estado mental</b></div>
+    <div class="moods" id="moods">
+      <button type="button" class="mood" data-v="Ótimo"><span>😄</span>Ótimo</button>
+      <button type="button" class="mood" data-v="Bem"><span>🙂</span>Bem</button>
+      <button type="button" class="mood" data-v="Neutro"><span>😐</span>Neutro</button>
+      <button type="button" class="mood" data-v="Cansado"><span>😮‍💨</span>Cansado</button>
+      <button type="button" class="mood" data-v="Estressado"><span>😣</span>Estressado</button>
+      <button type="button" class="mood" data-v="Triste"><span>😔</span>Triste</button>
+    </div>
+
+    <label for="fObs">Observações</label>
+    <textarea id="fObs" placeholder="Qualquer anotação livre…"></textarea>
+
+    <div style="margin-top:16px">
+      <button class="btn-primary" id="saveBtn" onclick="saveEntry()">Salvar registro</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HISTÓRICO ============ -->
+<section class="screen" id="scr-hist">
+  <div id="histRoot"></div>
+</section>
+
+<!-- ============ ANÁLISES ============ -->
+<section class="screen" id="scr-anal">
+  <div class="seg" id="segPer">
+    <button data-p="7" class="on" onclick="setPer(7,this)">7 dias</button>
+    <button data-p="30" onclick="setPer(30,this)">30 dias</button>
+    <button data-p="90" onclick="setPer(90,this)">90 dias</button>
+  </div>
+  <div id="analBody"></div>
+  <button class="btn-ghost" style="width:100%;margin-top:4px" onclick="openReport()">📄 Gerar relatório para o médico (PT / 日本語)</button>
+</section>
+
+<!-- ============ RELATÓRIO ============ -->
+<section class="screen" id="scr-relatorio">
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="btn-ghost" onclick="go('anal')">← Voltar</button>
+    <button class="btn-primary" style="flex:1" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+  </div>
+  <div id="printReport"></div>
+</section>
+
+<!-- ============ BUSCA ============ -->
+<section class="screen" id="scr-busca">
+  <div class="searchbar">
+    <input type="text" id="q" placeholder="banana, treino, tristeza…" onkeydown="if(event.key==='Enter')doSearch()">
+    <button class="btn-ghost" onclick="doSearch()">Buscar</button>
+  </div>
+  <div id="results"><div class="empty">Digite uma palavra para pesquisar em todos os registros.</div></div>
+</section>
+
+<nav>
+  <button id="nav-hoje" class="on" onclick="go('hoje')"><span class="ic">🏠</span>Hoje</button>
+  <button id="nav-novo" onclick="newRecord()"><span class="ic">➕</span>Novo</button>
+  <button id="nav-anal" onclick="go('anal')"><span class="ic">📈</span>Análises</button>
+  <button id="nav-hist" onclick="go('hist')"><span class="ic">📅</span>Histórico</button>
+  <button id="nav-busca" onclick="go('busca')"><span class="ic">🔍</span>Busca</button>
+</nav>
+
+<script>
+/* ---------- storage (localStorage + fallback memória) ---------- */
+const KEY='saude365_v1';
+let MEM=null;
+function canStore(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true}catch(e){return false}}
+const HAS_LS=canStore();
+if(!HAS_LS)document.getElementById('memNotice').style.display='block';
+function load(){
+  if(HAS_LS){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+  return MEM||[];
+}
+function persist(arr){
+  if(HAS_LS){localStorage.setItem(KEY,JSON.stringify(arr))}else{MEM=arr}
+}
+
+/* ---------- utilidades ---------- */
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+function pad(n){return String(n).padStart(2,'0')}
+function fmtDia(d){return DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()].toLowerCase()}
+function fmtHora(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function fmtCurto(ts){const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+fmtHora(ts)}
+function relDate(ts){
+  const d=new Date(ts),now=new Date();
+  const sameDay=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+  const y=new Date(now);y.setDate(y.getDate()-1);
+  const isYesterday=d.getFullYear()===y.getFullYear()&&d.getMonth()===y.getMonth()&&d.getDate()===y.getDate();
+  const hm=fmtHora(ts);
+  if(sameDay)return 'Hoje '+hm;
+  if(isYesterday)return 'Ontem '+hm;
+  return fmtCurto(ts);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ---------- navegação ---------- */
+function go(s){
+  document.querySelectorAll('.screen').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(e=>e.classList.remove('on'));
+  document.getElementById('scr-'+s).classList.add('active');
+  document.getElementById('nav-'+s)?.classList.add('on');
+  if(s==='hoje')renderHome();
+  if(s==='hist')renderHist();
+  if(s==='novo')initForm();
+  if(s==='anal')renderAnal();
+  window.scrollTo(0,0);
+}
+
+/* ---------- formulário ---------- */
+let selMood='';
+document.getElementById('moods').addEventListener('click',e=>{
+  const b=e.target.closest('.mood');if(!b)return;
+  document.querySelectorAll('.mood').forEach(m=>m.classList.remove('sel'));
+  b.classList.add('sel');selMood=b.dataset.v;
+});
+let editingId=null;
+function newRecord(){if(editingId)clearForm();go('novo')}
+function addPARow(sys,dia){
+  const div=document.createElement('div');div.className='pa-row';
+  div.innerHTML='<input type="number" inputmode="numeric" placeholder="Sistólica" class="pa-s" value="'+(sys||'')+'">'+
+    '<input type="number" inputmode="numeric" placeholder="Diastólica" class="pa-d" value="'+(dia||'')+'">'+
+    '<button type="button" class="x" onclick="this.parentNode.remove()">×</button>';
+  document.getElementById('paList').appendChild(div);
+}
+function addFCRow(v){
+  const div=document.createElement('div');div.className='pa-row fc-row';
+  div.innerHTML='<input type="number" inputmode="numeric" placeholder="bpm" class="fc-v" value="'+(v||'')+'">'+
+    '<button type="button" class="x" onclick="this.parentNode.remove()">×</button>';
+  document.getElementById('fcList').appendChild(div);
+}
+function fcArr(e){if(!e.fc)return[];return Array.isArray(e.fc)?e.fc:[e.fc]}
+function initForm(){
+  if(editingId)return; /* em edição, fillForm cuida de tudo */
+  const now=new Date();
+  document.getElementById('fData').value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  document.getElementById('fHora').value=pad(now.getHours())+':'+pad(now.getMinutes());
+  if(!document.querySelector('.pa-row:not(.fc-row)'))addPARow();
+  if(!document.querySelector('.fc-row'))addFCRow();
+  document.getElementById('saveBtn').textContent='Salvar registro';
+}
+function clearForm(){
+  document.getElementById('paList').innerHTML='';
+  document.getElementById('fcList').innerHTML='';
+  ['fSonoH','fSonoM','fAli','fExe','fSup','fObs','fPeso','fGlic'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('fSonoQ').value='';
+  document.querySelectorAll('.mood').forEach(m=>m.classList.remove('sel'));selMood='';
+  editingId=null;
+}
+function editEntry(id){
+  const e=load().find(x=>x.id===id);if(!e)return;
+  clearForm();editingId=id;
+  const d=new Date(e.ts);
+  document.getElementById('fData').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  document.getElementById('fHora').value=pad(d.getHours())+':'+pad(d.getMinutes());
+  (e.pa&&e.pa.length?e.pa:[null]).forEach(m=>addPARow(m&&m.s,m&&m.d));
+  const fcs=fcArr(e);(fcs.length?fcs:[null]).forEach(v=>addFCRow(v));
+  if(e.sonoMin){document.getElementById('fSonoH').value=Math.floor(e.sonoMin/60);document.getElementById('fSonoM').value=e.sonoMin%60}
+  if(e.sonoQ)document.getElementById('fSonoQ').value=e.sonoQ;
+  if(e.peso)document.getElementById('fPeso').value=e.peso;
+  if(e.glicose)document.getElementById('fGlic').value=e.glicose;
+  if(e.ali)document.getElementById('fAli').value=e.ali;
+  if(e.exe)document.getElementById('fExe').value=e.exe;
+  if(e.sup)document.getElementById('fSup').value=e.sup;
+  if(e.obs)document.getElementById('fObs').value=e.obs;
+  if(e.mental){const b=document.querySelector('.mood[data-v="'+e.mental+'"]');if(b){b.classList.add('sel');selMood=e.mental}}
+  document.getElementById('saveBtn').textContent='Salvar alterações';
+  go('novo');window.scrollTo(0,0);
+}
+function saveEntry(){
+  const d=document.getElementById('fData').value;
+  const h=document.getElementById('fHora').value||'12:00';
+  if(!d){alert('Informe a data.');return}
+  const ts=new Date(d+'T'+h).getTime();
+  const pa=[];
+  document.querySelectorAll('.pa-row:not(.fc-row)').forEach(r=>{
+    const s=parseInt(r.querySelector('.pa-s').value),di=parseInt(r.querySelector('.pa-d').value);
+    if(s&&di)pa.push({s:s,d:di});
+  });
+  const fc=[];
+  document.querySelectorAll('.fc-row .fc-v').forEach(i=>{
+    const v=parseInt(i.value);if(v)fc.push(v);
+  });
+  const sh=parseInt(document.getElementById('fSonoH').value)||0;
+  const sm=parseInt(document.getElementById('fSonoM').value)||0;
+  const pesoV=parseFloat(document.getElementById('fPeso').value);
+  const glicV=parseInt(document.getElementById('fGlic').value);
+  const e={
+    id:editingId||Date.now()+''+Math.floor(Math.random()*1000),
+    ts:ts,
+    pa:pa,
+    fc:fc,
+    sonoMin:(sh||sm)?sh*60+sm:null,
+    sonoQ:document.getElementById('fSonoQ').value||null,
+    peso:isFinite(pesoV)&&pesoV>0?pesoV:null,
+    glicose:isFinite(glicV)&&glicV>0?glicV:null,
+    ali:document.getElementById('fAli').value.trim()||null,
+    exe:document.getElementById('fExe').value.trim()||null,
+    sup:document.getElementById('fSup').value.trim()||null,
+    mental:selMood||null,
+    obs:document.getElementById('fObs').value.trim()||null
+  };
+  if(!e.pa.length&&!e.fc.length&&!e.sonoMin&&!e.peso&&!e.glicose&&!e.ali&&!e.exe&&!e.sup&&!e.mental&&!e.obs){
+    alert('Preencha pelo menos um campo.');return;
+  }
+  let arr=load();
+  if(editingId)arr=arr.filter(x=>x.id!==editingId);
+  arr.push(e);arr.sort((a,b)=>a.ts-b.ts);persist(arr);
+  clearForm();
+  go('hoje');
+}
+function delEntry(id){
+  if(!confirm('Excluir este registro?'))return;
+  persist(load().filter(e=>e.id!==id));
+  renderHist();renderHome();
+}
+
+/* ---------- dashboard ---------- */
+function lastWith(arr,f){for(let i=arr.length-1;i>=0;i--){if(f(arr[i]))return arr[i]}return null}
+function minToHM(m){return Math.floor(m/60)+'h'+pad(m%60)}
+function makeTappable(cardId,entry){
+  const el=document.getElementById(cardId);
+  if(!el)return;
+  if(entry){
+    el.classList.add('tappable');
+    el.onclick=()=>editEntry(entry.id);
+  }else{
+    el.classList.remove('tappable');
+    el.onclick=null;
+  }
+}
+function renderHome(){
+  const arr=load();
+  const lp=lastWith(arr,e=>e.pa&&e.pa.length);
+  if(lp){const m=lp.pa[lp.pa.length-1];
+    document.getElementById('lastPA').innerHTML=m.s+'/'+m.d+' <small>mmHg</small>';
+    document.getElementById('lastPAw').textContent=relDate(lp.ts);
+  }else{document.getElementById('lastPA').textContent='—';document.getElementById('lastPAw').textContent=''}
+  makeTappable('cardPA',lp);
+  const lf=lastWith(arr,e=>fcArr(e).length);
+  if(lf){const f=fcArr(lf);document.getElementById('lastFC').innerHTML=f[f.length-1]+' <small>bpm</small>';document.getElementById('lastFCw').textContent=relDate(lf.ts)}
+  else{document.getElementById('lastFC').textContent='—';document.getElementById('lastFCw').textContent=''}
+  makeTappable('cardFC',lf);
+  const ls=lastWith(arr,e=>e.sonoMin);
+  if(ls){document.getElementById('lastSono').textContent=minToHM(ls.sonoMin);document.getElementById('lastSonow').textContent=(ls.sonoQ?ls.sonoQ+' · ':'')+relDate(ls.ts)}
+  else{document.getElementById('lastSono').textContent='—';document.getElementById('lastSonow').textContent=''}
+  makeTappable('cardSono',ls);
+  const le=lastWith(arr,e=>e.exe);
+  if(le){document.getElementById('lastExe').textContent=le.exe.length>34?le.exe.slice(0,34)+'…':le.exe;document.getElementById('lastExew').textContent=relDate(le.ts)}
+  else{document.getElementById('lastExe').textContent='—';document.getElementById('lastExew').textContent=''}
+  makeTappable('cardExe',le);
+  const lw=lastWith(arr,e=>e.peso);
+  const lg=lastWith(arr,e=>e.glicose);
+  if(lw||lg)document.getElementById('grid2Extra').style.display='grid';
+  if(lw){
+    document.getElementById('cardPeso').style.display='block';
+    document.getElementById('lastPeso').innerHTML=lw.peso+' <small>kg</small>';
+    document.getElementById('lastPesow').textContent=relDate(lw.ts);
+    makeTappable('cardPeso',lw);
+  }
+  if(lg){
+    document.getElementById('cardGlic').style.display='block';
+    document.getElementById('lastGlic').innerHTML=lg.glicose+' <small>mg/dL</small>';
+    document.getElementById('lastGlicw').textContent=relDate(lg.ts);
+    makeTappable('cardGlic',lg);
+  }
+  const la=lastWith(arr,e=>e.ali);
+  document.getElementById('lastAli').innerHTML=la?esc(la.ali)+' <span style="color:var(--sub);font-size:12px">('+relDate(la.ts)+')</span>':'<span class="empty">Nenhum registro ainda.</span>';
+  const staleEl=document.getElementById('aliStale');
+  if(la&&(Date.now()-la.ts)>24*3600*1000){
+    staleEl.innerHTML='<div class="stale-note">⏰ Nenhum registro de alimentação nas últimas 24h.</div>';
+  }else{
+    staleEl.innerHTML='';
+  }
+  makeTappable('cardAli',la);
+  renderSpark(arr);
+  renderInsights(arr);
+}
+function renderSpark(arr){
+  const pts=[];
+  arr.forEach(e=>(e.pa||[]).forEach(m=>pts.push({s:m.s,d:m.d,ts:e.ts})));
+  const card=document.getElementById('paCard');
+  if(pts.length<2){card.style.display='none';return}
+  card.style.display='block';
+  const last=pts.slice(-14);
+  const all=last.flatMap(m=>[m.s,m.d]);
+  const mn=Math.min(...all)-5,mx=Math.max(...all)+5;
+  const n=last.length;
+  const X=i=>n===1?150:(i/(n-1))*292+4;
+  const Y=v=>60-((v-mn)/(mx-mn))*56;
+  const cPA=getComputedStyle(document.documentElement).getPropertyValue('--c-pa').trim();
+  const cSO=getComputedStyle(document.documentElement).getPropertyValue('--c-sono').trim();
+  const path=(k,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round" points="'+
+    last.map((m,i)=>X(i).toFixed(1)+','+Y(m[k]).toFixed(1)).join(' ')+'"/>';
+  document.getElementById('paSpark').innerHTML=
+    path('s',cPA)+path('d',cSO)+chartTouchOverlay('paSpark',[cPA,cSO]);
+  window.__charts=window.__charts||{};
+  window.__charts['paSpark']={
+    n, X, Y, L:4, R:296,
+    series:[{color:cPA,pts:last.map(m=>m.s)},{color:cSO,pts:last.map(m=>m.d)}],
+    labels: last.map(m=>relDate(m.ts)),
+    fmtY: v=>Math.round(v)
+  };
+  wireChart('paSpark');
+}
+/* ---------- insights (Fase 4) ---------- */
+function avg(a){return a.reduce((x,y)=>x+y,0)/a.length}
+function trendLine(cur,prev,min,label,unit,emoji,higherIsBetter){
+  if(cur.length<min||prev.length<min)return null;
+  const d=avg(cur)-avg(prev);
+  const thresh=unit==='min'?15:(unit==='kg'?0.3:2);
+  if(Math.abs(d)<thresh)return null;
+  const fmt=v=>unit==='min'?minToHM(Math.round(v)):(unit==='kg'?v.toFixed(1):Math.round(v));
+  const dr=fmt(Math.abs(d));
+  const dirUp=d>0;
+  const verbo=dirUp?'subiu':'caiu';
+  const curTxt=fmt(avg(cur));
+  const prevTxt=fmt(avg(prev));
+  return emoji+' '+label+' dos últimos 7 dias '+verbo+' <b>'+dr+(unit!=='min'?' '+unit:'')+'</b> em relação à semana anterior ('+curTxt+' vs '+prevTxt+').';
+}
+function renderInsights(arr){
+  const out=[];const now=Date.now(),W=7*864e5;
+  const cur=arr.filter(e=>e.ts>now-W),prev=arr.filter(e=>e.ts>now-2*W&&e.ts<=now-W);
+
+  /* pressão: sistólica e diastólica */
+  const sys=es=>es.flatMap(e=>(e.pa||[]).map(m=>m.s));
+  const dia=es=>es.flatMap(e=>(e.pa||[]).map(m=>m.d));
+  let t=trendLine(sys(cur),sys(prev),3,'A média da sistólica','mmHg','🩺');
+  if(t)out.push(t);
+  t=trendLine(dia(cur),dia(prev),3,'A média da diastólica','mmHg','🩺');
+  if(t)out.push(t);
+
+  /* frequência cardíaca */
+  const fcOf=es=>es.flatMap(fcArr);
+  t=trendLine(fcOf(cur),fcOf(prev),3,'A frequência cardíaca média','bpm','❤️');
+  if(t)out.push(t);
+
+  /* sono */
+  const so=es=>es.filter(e=>e.sonoMin).map(e=>e.sonoMin);
+  const cs=so(cur),ps=so(prev);
+  if(cs.length>=3){
+    const m=Math.round(avg(cs));
+    if(m<360)out.push('😴 Sua média de sono nos últimos 7 dias está em <b>'+minToHM(m)+'</b> — abaixo do recomendado.');
+    else{
+      const st=trendLine(cs,ps,3,'A média de sono','min','😴');
+      if(st)out.push(st);
+    }
+  }
+
+  /* consistência de treino */
+  const tc=cur.filter(e=>e.exe).length, tp=prev.filter(e=>e.exe).length;
+  if(cur.length>=3||prev.length>=3){
+    if(tc===0&&tp>=2)out.push('🏋️ Nenhum treino registrado nos últimos 7 dias (vs '+tp+' na semana anterior).');
+    else if(tp>=1&&Math.abs(tc-tp)>=2)out.push('🏋️ Você treinou <b>'+tc+'x</b> nos últimos 7 dias, contra '+tp+'x na semana anterior.');
+  }
+
+  /* correlação sono × pressão (últimos 30 dias) */
+  const M=30*864e5;
+  const recent=arr.filter(e=>e.ts>now-M&&e.sonoMin&&e.pa&&e.pa.length);
+  const low=recent.filter(e=>e.sonoMin<360), ok=recent.filter(e=>e.sonoMin>=360);
+  if(low.length>=3&&ok.length>=3){
+    const avgLow=avg(low.flatMap(e=>e.pa.map(m=>m.s)));
+    const avgOk=avg(ok.flatMap(e=>e.pa.map(m=>m.s)));
+    const diff=Math.round(avgLow-avgOk);
+    if(diff>=4)out.push('🔎 Nos dias com menos de 6h de sono (últimos 30 dias), sua sistólica média foi <b>'+diff+' mmHg maior</b> do que nos dias com sono adequado ('+Math.round(avgLow)+' vs '+Math.round(avgOk)+').');
+  }
+
+  /* peso e glicose — apenas relata a tendência, sem julgar direção */
+  const pesoOf=es=>es.filter(e=>e.peso).map(e=>e.peso);
+  t=trendLine(pesoOf(cur),pesoOf(prev),3,'O peso médio','kg','⚖️');
+  if(t)out.push(t);
+  const glicOf=es=>es.filter(e=>e.glicose).map(e=>e.glicose);
+  t=trendLine(glicOf(cur),glicOf(prev),3,'A glicose média','mg/dL','🩸');
+  if(t)out.push(t);
+
+  document.getElementById('insights').innerHTML=out.length?out.map(t=>'<div class="insight">'+t+'</div>').join(''):'';
+}
+
+/* ---------- resumo mensal automático (Fase 4) ---------- */
+function monthSummaryText(arr){
+  const now=new Date();
+  const m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const nomeMes=MESES[now.getMonth()];
+  const ps=periodStats(arr,m0,Date.now()+1);
+  if(ps.regs<3)return null;
+  const partes=[];
+  partes.push('Em '+nomeMes+', você fez <b>'+ps.regs+' registro'+(ps.regs>1?'s':'')+'</b>');
+  if(ps.sys.length)partes.push('pressão média de <b>'+Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' mmHg</b>');
+  if(ps.fc.length)partes.push('FC média de <b>'+Math.round(avg(ps.fc))+' bpm</b>');
+  if(ps.sono.length)partes.push('dormindo em média <b>'+minToHM(Math.round(avg(ps.sono)))+'</b> por noite');
+  if(ps.peso.length)partes.push('peso médio de <b>'+avg(ps.peso).toFixed(1)+' kg</b>');
+  if(ps.glic.length)partes.push('glicose média de <b>'+Math.round(avg(ps.glic))+' mg/dL</b>');
+  partes.push('com <b>'+ps.treinos+' treino'+(ps.treinos!==1?'s':'')+'</b> registrado'+(ps.treinos!==1?'s':''));
+  if(partes.length<=1)return null;
+  const corpo=partes.slice(1).join(', ');
+  return '📅 '+partes[0]+', '+corpo+'.';
+}
+
+
+/* ---------- histórico ---------- */
+const CHIPS={pa:['PA','--c-pa'],fc:['FC','--c-fc'],sono:['Sono','--c-sono'],peso:['Peso','--c-peso'],glic:['Glicose','--c-glic'],ali:['Alimentação','--c-ali'],exe:['Treino','--c-exe'],sup:['Supl.','--c-sup'],men:['Mental','--c-men']};
+function chip(k){const c=CHIPS[k];return '<span class="chip" style="background:var('+c[1]+')">'+c[0]+'</span>'}
+function entryHTML(e){
+  let b='';
+  if(e.pa&&e.pa.length)b+=chip('pa')+e.pa.map(m=>m.s+'/'+m.d).join(' · ')+' mmHg\n';
+  if(fcArr(e).length)b+=chip('fc')+fcArr(e).join(' · ')+' bpm\n';
+  if(e.sonoMin)b+=chip('sono')+minToHM(e.sonoMin)+(e.sonoQ?' ('+e.sonoQ+')':'')+'\n';
+  if(e.peso)b+=chip('peso')+e.peso+' kg\n';
+  if(e.glicose)b+=chip('glic')+e.glicose+' mg/dL\n';
+  if(e.ali)b+=chip('ali')+esc(e.ali)+'\n';
+  if(e.exe)b+=chip('exe')+esc(e.exe)+'\n';
+  if(e.sup)b+=chip('sup')+esc(e.sup)+'\n';
+  if(e.mental)b+=chip('men')+esc(e.mental)+'\n';
+  if(e.obs)b+='📝 '+esc(e.obs)+'\n';
+  return '<div class="entry"><div class="et"><span>'+fmtHora(e.ts)+'</span>'+
+    '<span><button class="btn-mini" onclick="editEntry(\''+e.id+'\')">editar</button> '+
+    '<button class="btn-mini btn-danger" onclick="delEntry(\''+e.id+'\')">excluir</button></span></div>'+
+    '<div class="eb">'+b.trim()+'</div></div>';
+}
+function renderHist(){
+  const arr=load();const root=document.getElementById('histRoot');
+  if(!arr.length){root.innerHTML='<div class="card empty">Nenhum registro ainda. Toque em ＋ Novo para começar.</div>';return}
+  const tree={};
+  arr.forEach(e=>{
+    const d=new Date(e.ts),y=d.getFullYear(),m=d.getMonth(),dia=pad(d.getDate());
+    ((tree[y]=tree[y]||{})[m]=tree[y][m]||{})[dia]=(tree[y][m][dia]||[]).concat(e);
+  });
+  let html='';
+  Object.keys(tree).sort((a,b)=>b-a).forEach((y,yi)=>{
+    let yc=0;Object.values(tree[y]).forEach(m=>Object.values(m).forEach(d=>yc+=d.length));
+    html+='<details '+(yi===0?'open':'')+'><summary>'+y+'<span class="n">'+yc+' registros</span></summary>';
+    Object.keys(tree[y]).sort((a,b)=>b-a).forEach((m,mi)=>{
+      let mc=0;Object.values(tree[y][m]).forEach(d=>mc+=d.length);
+      html+='<details class="month" '+(yi===0&&mi===0?'open':'')+'><summary>'+MESES[m]+'<span class="n">'+mc+'</span></summary>';
+      Object.keys(tree[y][m]).sort((a,b)=>b-a).forEach(dia=>{
+        const list=tree[y][m][dia].sort((a,b)=>b.ts-a.ts);
+        const dt=new Date(list[0].ts);
+        html+='<div class="day"><h4>'+fmtDia(dt)+'</h4>'+list.map(entryHTML).join('')+'</div>';
+      });
+      html+='</details>';
+    });
+    html+='</details>';
+  });
+  root.innerHTML=html;
+}
+
+/* ---------- FASE 2: análises ---------- */
+let PER=7;
+function setPer(p,btn){PER=p;document.querySelectorAll('#segPer button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderAnal()}
+function dayKey(ts){const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function collectDaily(arr,fromTs,toTs){
+  const days={};
+  arr.forEach(e=>{
+    if(e.ts<fromTs||e.ts>=toTs)return;
+    const k=dayKey(e.ts);
+    const d=days[k]=days[k]||{sys:[],dia:[],fc:[],sono:[],peso:[],glic:[],exe:0};
+    (e.pa||[]).forEach(m=>{d.sys.push(m.s);d.dia.push(m.d)});
+    fcArr(e).forEach(v=>d.fc.push(v));
+    if(e.sonoMin)d.sono.push(e.sonoMin);
+    if(e.peso)d.peso.push(e.peso);
+    if(e.glicose)d.glic.push(e.glicose);
+    if(e.exe)d.exe++;
+  });
+  return Object.keys(days).sort().map(k=>({k:k,d:days[k]}));
+}
+function chartTouchOverlay(chartId,colors){
+  let g='<g id="'+chartId+'-touch">';
+  g+='<line id="'+chartId+'-guide" x1="0" y1="12" x2="0" y2="140" stroke="var(--sub)" stroke-width="1" stroke-dasharray="3,3" opacity="0"/>';
+  colors.forEach((c,i)=>{
+    g+='<circle id="'+chartId+'-dot'+i+'" r="4.5" fill="var(--card)" stroke="'+c+'" stroke-width="2.4" opacity="0"/>';
+  });
+  g+='<text id="'+chartId+'-label" x="0" y="26" font-size="11" font-weight="800" fill="var(--ink)" stroke="var(--card)" stroke-width="3" paint-order="stroke" text-anchor="middle" opacity="0"></text>';
+  g+='</g>';
+  return g;
+}
+function lineChart(series,fmtY,chartId,labels){
+  /* series: [{color,pts:[num|null,...]}], mesmo comprimento */
+  const n=series[0].pts.length;
+  const all=series.flatMap(s=>s.pts.filter(v=>v!=null));
+  if(!all.length)return '';
+  let mn=Math.min(...all),mx=Math.max(...all);
+  if(mn===mx){mn-=5;mx+=5}else{const m=(mx-mn)*.1;mn-=m;mx+=m}
+  const L=34,R=314,T=12,B=140;
+  const X=i=>n===1?(L+R)/2:L+(i/(n-1))*(R-L);
+  const Y=v=>B-((v-mn)/(mx-mn))*(B-T);
+  let out='';
+  /* linhas de grade + rótulos y */
+  [mn,(mn+mx)/2,mx].forEach(v=>{
+    out+='<line x1="'+L+'" y1="'+Y(v)+'" x2="'+R+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/>';
+    out+='<text x="'+(L-4)+'" y="'+(Y(v)+4)+'" font-size="10" fill="var(--sub)" text-anchor="end">'+(fmtY?fmtY(v):Math.round(v))+'</text>';
+  });
+  series.forEach(s=>{
+    let seg=[];const segs=[];
+    s.pts.forEach((v,i)=>{if(v==null){if(seg.length)segs.push(seg);seg=[]}else seg.push([X(i),Y(v)])});
+    if(seg.length)segs.push(seg);
+    segs.forEach(sg=>{
+      if(sg.length>1)out+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.2" stroke-linejoin="round" points="'+sg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>';
+      sg.forEach(p=>{out+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.6" fill="'+s.color+'"/>'});
+    });
+  });
+  if(chartId){
+    window.__charts=window.__charts||{};
+    window.__charts[chartId]={n,X,Y,series,labels:labels||[],fmtY,L,R};
+    out+=chartTouchOverlay(chartId,series.map(s=>s.color));
+  }
+  return out;
+}
+function barChart(pts,color,fmtY,chartId,labels){
+  const vals=pts.filter(v=>v!=null);
+  if(!vals.length)return '';
+  const mx=Math.max(...vals)*1.15;
+  const L=34,R=314,T=12,B=140,n=pts.length;
+  const bw=Math.min(18,(R-L)/n*.65);
+  const X=i=>n===1?(L+R)/2:L+(i/(n-1))*(R-L);
+  const Y=v=>B-(v/mx)*(B-T);
+  let out='';
+  [0,mx/2,mx].forEach(v=>{
+    const y=Y(v);
+    out+='<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="var(--line)"/>';
+    out+='<text x="'+(L-4)+'" y="'+(y+4)+'" font-size="10" fill="var(--sub)" text-anchor="end">'+(fmtY?fmtY(v):Math.round(v))+'</text>';
+  });
+  pts.forEach((v,i)=>{
+    if(v==null)return;
+    const cx=X(i);
+    const h=(v/mx)*(B-T);
+    out+='<rect x="'+(cx-bw/2)+'" y="'+(B-h)+'" width="'+bw+'" height="'+h+'" rx="3" fill="'+color+'"/>';
+  });
+  if(chartId){
+    window.__charts=window.__charts||{};
+    window.__charts[chartId]={n,X,Y,series:[{color,pts}],labels:labels||[],fmtY,L,R};
+    out+=chartTouchOverlay(chartId,[color]);
+  }
+  return out;
+}
+function wireChart(id){
+  const svg=document.getElementById(id);
+  const data=window.__charts&&window.__charts[id];
+  if(!svg||!data)return;
+  const guide=document.getElementById(id+'-guide');
+  const label=document.getElementById(id+'-label');
+  const dots=data.series.map((s,si)=>document.getElementById(id+'-dot'+si));
+  function update(clientX){
+    const rect=svg.getBoundingClientRect();
+    if(!rect.width)return;
+    const vbX=(clientX-rect.left)*(320/rect.width);
+    let idx=data.n===1?0:Math.round((vbX-data.L)/(data.R-data.L)*(data.n-1));
+    idx=Math.max(0,Math.min(data.n-1,idx));
+    const X=data.X(idx);
+    if(guide){guide.setAttribute('x1',X);guide.setAttribute('x2',X);guide.setAttribute('opacity',1);}
+    const parts=[];
+    data.series.forEach((s,si)=>{
+      const v=s.pts[idx];
+      const dot=dots[si];
+      if(v==null){if(dot)dot.setAttribute('opacity',0);return;}
+      const Y=data.Y(v);
+      if(dot){dot.setAttribute('cx',X);dot.setAttribute('cy',Y);dot.setAttribute('opacity',1);}
+      parts.push(data.fmtY?data.fmtY(v):Math.round(v));
+    });
+    const dateLab=data.labels[idx]?data.labels[idx]+': ':'';
+    if(label){
+      label.textContent=dateLab+parts.join(' / ');
+      let lx=X;if(lx<70)lx=70;if(lx>250)lx=250;
+      label.setAttribute('x',lx);
+      label.setAttribute('opacity',parts.length?1:0);
+    }
+  }
+  function hide(){
+    if(guide)guide.setAttribute('opacity',0);
+    dots.forEach(d=>d&&d.setAttribute('opacity',0));
+    if(label)label.setAttribute('opacity',0);
+  }
+  svg.addEventListener('pointerdown',e=>{update(e.clientX)});
+  svg.addEventListener('pointermove',e=>{if(e.buttons)update(e.clientX)});
+  svg.addEventListener('pointerup',hide);
+  svg.addEventListener('pointercancel',hide);
+  svg.addEventListener('pointerleave',hide);
+  svg.addEventListener('touchmove',e=>{if(e.touches[0]){update(e.touches[0].clientX);e.preventDefault()}},{passive:false});
+  svg.addEventListener('touchend',hide);
+}
+function chartCard(title,inner,legend,xl,xr,chartId){
+  if(!inner)return '';
+  return '<div class="card"><h2>'+title+'</h2>'+
+    '<svg class="chart"'+(chartId?' id="'+chartId+'"':'')+' viewBox="0 0 320 158" preserveAspectRatio="none">'+inner+
+    '<text x="34" y="154" font-size="10" fill="var(--sub)">'+xl+'</text>'+
+    '<text x="314" y="154" font-size="10" fill="var(--sub)" text-anchor="end">'+xr+'</text></svg>'+
+    (legend||'')+(chartId?'<div class="chart-hint">👆 toque e arraste para ver os valores</div>':'')+'</div>';
+}
+function periodStats(arr,fromTs,toTs){
+  const s={sys:[],dia:[],fc:[],sono:[],peso:[],glic:[],treinos:0,regs:0};
+  arr.forEach(e=>{
+    if(e.ts<fromTs||e.ts>=toTs)return;
+    s.regs++;
+    (e.pa||[]).forEach(m=>{s.sys.push(m.s);s.dia.push(m.d)});
+    fcArr(e).forEach(v=>s.fc.push(v));
+    if(e.sonoMin)s.sono.push(e.sonoMin);
+    if(e.peso)s.peso.push(e.peso);
+    if(e.glicose)s.glic.push(e.glicose);
+    if(e.exe)s.treinos++;
+  });
+  return s;
+}
+function compCell(cur,prev,fmt,invert){
+  const f=fmt||(v=>Math.round(v));
+  if(cur==null&&prev==null)return '<td class="same">—</td><td class="same">—</td><td class="same">—</td>';
+  const c=cur==null?'—':f(cur),p=prev==null?'—':f(prev);
+  let d='—',cls='same';
+  if(cur!=null&&prev!=null){
+    const diff=cur-prev;
+    if(Math.abs(diff)<0.5){d='=';}
+    else{
+      d=(diff>0?'▲ ':'▼ ')+f(Math.abs(diff));
+      /* para pressão/FC/glicose, subir = atenção (vermelho); para sono/treinos, subir = bom (verde); peso fica neutro */
+      cls = invert==='neutral' ? 'same' : (diff>0?(invert?'down':'up'):(invert?'up':'down'));
+    }
+  }
+  return '<td>'+c+'</td><td>'+p+'</td><td class="'+cls+'">'+d+'</td>';
+}
+function compTable(title,cur,prev,labCur,labPrev){
+  const mAvg=a=>a.length?avg(a):null;
+  const rows=[
+    ['Sistólica média',mAvg(cur.sys),mAvg(prev.sys),null,false],
+    ['Diastólica média',mAvg(cur.dia),mAvg(prev.dia),null,false],
+    ['FC média',mAvg(cur.fc),mAvg(prev.fc),null,false],
+    ['Sono médio',mAvg(cur.sono),mAvg(prev.sono),v=>minToHM(Math.round(v)),true],
+    ['Peso médio',mAvg(cur.peso),mAvg(prev.peso),v=>v.toFixed(1)+' kg','neutral'],
+    ['Glicose média',mAvg(cur.glic),mAvg(prev.glic),v=>Math.round(v)+' mg/dL',false],
+    ['Treinos',cur.treinos,prev.treinos,null,true],
+    ['Registros',cur.regs,prev.regs,null,true]
+  ];
+  return '<div class="card"><h2>'+title+'</h2><table class="comp">'+
+    '<tr><th></th><th>'+labCur+'</th><th>'+labPrev+'</th><th>Δ</th></tr>'+
+    rows.map(r=>'<tr><td>'+r[0]+'</td>'+compCell(r[1],r[2],r[3],r[4])+'</tr>').join('')+
+    '</table></div>';
+}
+function renderAnal(){
+  const arr=load();const box=document.getElementById('analBody');
+  if(!arr.length){box.innerHTML='<div class="card empty">Sem dados ainda. Registre alguns dias e volte aqui.</div>';window.__analWireLater=[];return}
+  let html='';
+  const resumo=monthSummaryText(arr);
+  if(resumo)html+='<div class="insight">'+resumo+'</div>';
+  const now=new Date();now.setHours(23,59,59,999);
+  const toTs=now.getTime()+1;
+  const fromTs=toTs-PER*864e5;
+  const daily=collectDaily(arr,fromTs,toTs);
+  if(!daily.length){
+    html+='<div class="card empty">Nenhum registro nos últimos '+PER+' dias.</div>';
+    window.__analWireLater=[];
+  }else{
+    const xl=daily[0].k.slice(8)+'/'+daily[0].k.slice(5,7);
+    const xr=daily[daily.length-1].k.slice(8)+'/'+daily[daily.length-1].k.slice(5,7);
+    const mAvg=a=>a.length?avg(a):null;
+    /* médias do período */
+    const ps=periodStats(arr,fromTs,toTs);
+    const card=(lab,val,color)=>'<div class="stat"><div class="lab"><span class="dot" style="background:'+color+'"></span>'+lab+'</div><div class="val" style="font-size:20px">'+val+'</div></div>';
+    html+='<div class="avg-grid">'+
+      card('Pressão média',ps.sys.length?Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' <small>mmHg</small>':'—','var(--c-pa)')+
+      card('FC média',ps.fc.length?Math.round(avg(ps.fc))+' <small>bpm</small>':'—','var(--c-fc)')+
+      card('Sono médio',ps.sono.length?minToHM(Math.round(avg(ps.sono))):'—','var(--c-sono)')+
+      card('Treinos',ps.treinos+' <small>no período</small>','var(--c-exe)')+
+      (ps.peso.length?card('Peso médio',avg(ps.peso).toFixed(1)+' <small>kg</small>','var(--c-peso)'):'')+
+      (ps.glic.length?card('Glicose média',Math.round(avg(ps.glic))+' <small>mg/dL</small>','var(--c-glic)'):'')+
+      '</div>';
+    /* gráficos: médias diárias */
+    const sysP=daily.map(x=>mAvg(x.d.sys)),diaP=daily.map(x=>mAvg(x.d.dia));
+    const fcP=daily.map(x=>mAvg(x.d.fc));
+    const soP=daily.map(x=>mAvg(x.d.sono));
+    const pesoP=daily.map(x=>mAvg(x.d.peso));
+    const glicP=daily.map(x=>mAvg(x.d.glic));
+    const dayLabels=daily.map(x=>x.k.slice(8)+'/'+x.k.slice(5,7));
+    const cPA=getComputedStyle(document.documentElement).getPropertyValue('--c-pa').trim();
+    const cSO=getComputedStyle(document.documentElement).getPropertyValue('--c-sono').trim();
+    const cFC=getComputedStyle(document.documentElement).getPropertyValue('--c-fc').trim();
+    const cPeso=getComputedStyle(document.documentElement).getPropertyValue('--c-peso').trim();
+    const cGlic=getComputedStyle(document.documentElement).getPropertyValue('--c-glic').trim();
+    const wireLater=[];
+    if(sysP.some(v=>v!=null)){
+      html+=chartCard('Pressão arterial (média diária)',lineChart([{color:cPA,pts:sysP},{color:cSO,pts:diaP}],null,'chPA',dayLabels),
+        '<div class="legend"><span><i style="background:var(--c-pa)"></i>Sistólica</span><span><i style="background:var(--c-sono)"></i>Diastólica</span></div>',xl,xr,'chPA');
+      wireLater.push('chPA');
+    }
+    if(fcP.some(v=>v!=null)){
+      html+=chartCard('Frequência cardíaca (média diária)',lineChart([{color:cFC,pts:fcP}],null,'chFC',dayLabels),'',xl,xr,'chFC');
+      wireLater.push('chFC');
+    }
+    if(soP.some(v=>v!=null)){
+      html+=chartCard('Sono por dia',barChart(soP,cSO,v=>Math.round(v/60)+'h','chSono',dayLabels),'',xl,xr,'chSono');
+      wireLater.push('chSono');
+    }
+    if(pesoP.some(v=>v!=null)){
+      html+=chartCard('Peso (média diária)',lineChart([{color:cPeso,pts:pesoP}],v=>v.toFixed(1),'chPeso',dayLabels),'',xl,xr,'chPeso');
+      wireLater.push('chPeso');
+    }
+    if(glicP.some(v=>v!=null)){
+      html+=chartCard('Glicose (média diária)',lineChart([{color:cGlic,pts:glicP}],null,'chGlic',dayLabels),'',xl,xr,'chGlic');
+      wireLater.push('chGlic');
+    }
+    window.__analWireLater=wireLater;
+  }
+  /* comparações */
+  const W=7*864e5;
+  html+=compTable('Semana atual × anterior',
+    periodStats(arr,toTs-W,toTs),periodStats(arr,toTs-2*W,toTs-W),'7d','7d ant.');
+  const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
+  const mPrev=new Date(m0);mPrev.setMonth(mPrev.getMonth()-1);
+  html+=compTable('Mês atual × anterior ('+MESES[new Date().getMonth()]+' × '+MESES[mPrev.getMonth()]+')',
+    periodStats(arr,m0.getTime(),toTs),periodStats(arr,mPrev.getTime(),m0.getTime()),'Atual','Anterior');
+  box.innerHTML=html;
+  (window.__analWireLater||[]).forEach(wireChart);
+}
+
+/* ---------- relatório bilíngue para o médico (impressão / PDF) ---------- */
+function openReport(){
+ try{
+  const arr=load();
+  if(!arr.length){alert('Ainda não há registros para gerar o relatório.');return}
+  const now=new Date();
+  const toTs=now.getTime()+1;
+  const fromTs=toTs-PER*864e5;
+  const inPeriod=arr.filter(e=>e.ts>=fromTs&&e.ts<toTs).sort((a,b)=>a.ts-b.ts);
+  if(!inPeriod.length){alert('Nenhum registro no período selecionado ('+PER+' dias). Troque o período em Análises antes de gerar.');return}
+  const ps=periodStats(arr,fromTs,toTs);
+  const fmtDC=ts=>{const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+  const avgBox=(pt,jp,val)=>'<div class="rp-avg-box"><div class="l">'+pt+'<small>'+jp+'</small></div><div class="v">'+val+'</div></div>';
+
+  let html='';
+  html+='<div class="rp-h1">Relatório de Saúde <small>健康レポート — Saúde 365</small></div>';
+  html+='<div class="rp-meta">Período / 期間: '+fmtDC(fromTs)+' – '+fmtDC(toTs-1)+' ('+PER+' dias / '+PER+'日間)<br>Gerado em / 作成日: '+fmtDC(Date.now())+'</div>';
+
+  html+='<div class="rp-section-title">Médias do período <small>期間の平均値</small></div>';
+  html+='<div class="rp-avg-grid">';
+  html+=avgBox('Pressão arterial','血圧', ps.sys.length?Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' mmHg':'—');
+  html+=avgBox('Freq. cardíaca','心拍数', ps.fc.length?Math.round(avg(ps.fc))+' bpm':'—');
+  html+=avgBox('Sono','睡眠', ps.sono.length?minToHM(Math.round(avg(ps.sono))):'—');
+  html+=avgBox('Peso','体重', ps.peso.length?avg(ps.peso).toFixed(1)+' kg':'—');
+  html+=avgBox('Glicose','血糖値', ps.glic.length?Math.round(avg(ps.glic))+' mg/dL':'—');
+  html+=avgBox('Treinos','運動回数', ps.treinos+'');
+  html+='</div>';
+
+  const daily=collectDaily(arr,fromTs,toTs);
+  if(daily.length){
+    const mAvgL=a=>a.length?avg(a):null;
+    const sysP=daily.map(x=>mAvgL(x.d.sys)),diaP=daily.map(x=>mAvgL(x.d.dia));
+    if(sysP.some(v=>v!=null)){
+      const xl=daily[0].k.slice(8)+'/'+daily[0].k.slice(5,7);
+      const xr=daily[daily.length-1].k.slice(8)+'/'+daily[daily.length-1].k.slice(5,7);
+      html+='<div class="rp-section-title">Pressão arterial — evolução <small>血圧の推移</small></div>';
+      html+='<svg viewBox="0 0 320 158" style="width:100%;height:150px" preserveAspectRatio="none">'+
+        lineChart([{color:'#C24941',pts:sysP},{color:'#5560A4',pts:diaP}])+
+        '<text x="34" y="154" font-size="10" fill="#666">'+xl+'</text>'+
+        '<text x="314" y="154" font-size="10" fill="#666" text-anchor="end">'+xr+'</text></svg>';
+      html+='<div style="font-size:11px;color:#666">■ Sistólica / 収縮期&nbsp;&nbsp;&nbsp;■ Diastólica / 拡張期</div>';
+    }
+  }
+
+  html+='<div class="rp-section-title">Registros detalhados <small>詳細記録</small></div>';
+  html+='<table class="rp-table"><thead><tr>'+
+    '<th>Data<small>日付</small></th>'+
+    '<th>PA<small>血圧</small></th>'+
+    '<th>FC<small>心拍数</small></th>'+
+    '<th>Sono<small>睡眠</small></th>'+
+    '<th>Peso<small>体重</small></th>'+
+    '<th>Glicose<small>血糖値</small></th>'+
+    '<th>Treino<small>運動</small></th>'+
+    '</tr></thead><tbody>';
+  inPeriod.forEach(e=>{
+    const d=new Date(e.ts);
+    const dataTxt=pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+    const paTxt=(e.pa&&e.pa.length)?e.pa.map(m=>m.s+'/'+m.d).join(', '):'—';
+    const fcTxt=fcArr(e).length?fcArr(e).join(', '):'—';
+    const sonoTxt=e.sonoMin?minToHM(e.sonoMin):'—';
+    const pesoTxt=e.peso?e.peso+' kg':'—';
+    const glicTxt=e.glicose?e.glicose+' mg/dL':'—';
+    const exeTxt=e.exe?esc(e.exe.length>24?e.exe.slice(0,24)+'…':e.exe):'—';
+    html+='<tr><td>'+dataTxt+'</td><td>'+paTxt+'</td><td>'+fcTxt+'</td><td>'+sonoTxt+'</td><td>'+pesoTxt+'</td><td>'+glicTxt+'</td><td>'+exeTxt+'</td></tr>';
+  });
+  html+='</tbody></table>';
+
+  html+='<div style="font-size:10px;color:#888;margin-top:14px">Relatório gerado automaticamente com base em registros feitos pelo próprio paciente, sem validação clínica.<br>本レポートは患者自身の記録に基づき自動生成されたものであり、医学的な検証は行われていません。</div>';
+
+  document.getElementById('printReport').innerHTML=html;
+  go('relatorio');
+ }catch(err){
+  alert('Não foi possível gerar o relatório. Erro técnico: '+(err&&err.message?err.message:err));
+ }
+}
+function doSearch(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const box=document.getElementById('results');
+  if(!q){box.innerHTML='<div class="empty">Digite uma palavra para pesquisar.</div>';return}
+  const arr=load();
+  const hits=arr.filter(e=>{
+    const numTxt=[
+      ...(e.pa||[]).flatMap(m=>[String(m.s),String(m.d),m.s+'/'+m.d]),
+      ...fcArr(e).map(String),
+      e.peso!=null?String(e.peso):null,
+      e.glicose!=null?String(e.glicose):null,
+      e.sonoMin!=null?minToHM(e.sonoMin):null
+    ].filter(Boolean).join(' ');
+    const txt=[e.ali,e.exe,e.sup,e.mental,e.obs,e.sonoQ,numTxt].filter(Boolean).join(' ').toLowerCase();
+    return txt.includes(q);
+  }).sort((a,b)=>b.ts-a.ts);
+  if(!hits.length){box.innerHTML='<div class="card empty">Nada encontrado para “'+esc(q)+'”.</div>';return}
+  const rx=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  box.innerHTML='<div class="card"><h2>'+hits.length+' resultado'+(hits.length>1?'s':'')+'</h2>'+
+    hits.map(e=>{
+      const d=new Date(e.ts);
+      let h=entryHTML(e).replace(rx,'<mark class="result-hl">$1</mark>');
+      return '<div style="margin-bottom:4px;font-size:12px;color:var(--teal);font-weight:700">'+
+        pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'</div>'+h;
+    }).join('')+'</div>';
+}
+
+/* ---------- backup / restauração ---------- */
+async function exportData(){
+  const arr=load();
+  if(!arr.length){alert('Ainda não há registros para salvar.');return}
+  const d=new Date();
+  const nome='saude365-backup-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
+  const json=JSON.stringify(arr,null,1);
+  /* 1) Menu de compartilhar do celular (funciona no iPhone/Android) */
+  try{
+    const file=new File([json],nome,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Backup Saúde 365'});
+      return;
+    }
+  }catch(err){if(err&&err.name==='AbortError')return;/* usuário cancelou */}
+  /* 2) Download direto (funciona em computador) */
+  try{
+    const blob=new Blob([json],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=nome;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    return;
+  }catch(err){}
+  /* 3) Último recurso: mostrar o texto para copiar */
+  showCopyBox(json);
+}
+function showCopyBox(json){
+  let ov=document.getElementById('copyOv');
+  if(!ov){
+    ov=document.createElement('div');ov.id='copyOv';
+    ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:16px;max-width:480px;width:100%">'+
+      '<b style="display:block;margin-bottom:8px">Copie o backup abaixo</b>'+
+      '<div style="font-size:13px;color:#5D6F6B;margin-bottom:8px">Selecione tudo, copie e cole em uma nota ou e-mail para guardar.</div>'+
+      '<textarea id="copyTa" style="width:100%;height:180px;font-size:12px;font-family:monospace"></textarea>'+
+      '<div style="display:flex;gap:8px;margin-top:10px">'+
+      '<button class="btn-ghost" style="flex:1" onclick="copyTaSel()">Copiar</button>'+
+      '<button class="btn-ghost" style="flex:1" onclick="document.getElementById(\'copyOv\').remove()">Fechar</button>'+
+      '</div></div>';
+    document.body.appendChild(ov);
+  }
+  document.getElementById('copyTa').value=json;
+}
+function copyTaSel(){
+  const ta=document.getElementById('copyTa');
+  ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value)}
+    else{document.execCommand('copy')}
+    alert('Copiado! Cole em uma nota ou e-mail para guardar.');
+  }catch(e){alert('Selecione o texto e copie manualmente.')}
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!Array.isArray(data))throw 0;
+      const cur=load();const ids=new Set(cur.map(e=>e.id));
+      let add=0;data.forEach(e=>{if(e&&e.id&&!ids.has(e.id)){cur.push(e);add++}});
+      cur.sort((a,b)=>a.ts-b.ts);persist(cur);
+      alert(add+' registro(s) restaurado(s).');renderHome();
+    }catch(e){alert('Arquivo inválido. Use um backup gerado por este app.')}
+  };
+  r.readAsText(f);inp.value='';
+}
+
+/* ---------- tema claro/escuro ---------- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t==='dark'?'dark':'light');
+  try{localStorage.setItem('saude365_theme', t)}catch(e){}
+  const btn=document.getElementById('themeToggleBtn');
+  if(btn)btn.textContent = t==='dark' ? '☀️ Modo claro' : '🌙 Modo escuro';
+  const mc=document.querySelector('meta[name="theme-color"]');
+  if(mc)mc.setAttribute('content', t==='dark' ? '#0F1614' : '#0E7C6B');
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+  applyTheme(cur==='dark'?'light':'dark');
+  renderHome();
+  if(document.getElementById('scr-anal').classList.contains('active'))renderAnal();
+}
+
+/* ---------- init ---------- */
+document.getElementById('todayLabel').textContent=fmtDia(new Date());
+applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
+renderHome();
+
+/* Registro do Service Worker — habilita funcionamento 100% offline */
+function setOfflineStatus(text, ok){
+  const el=document.getElementById('offlineStatus');
+  if(!el)return;
+  el.textContent=text;
+  el.style.color = ok===true ? '#2E7D4F' : (ok===false ? '#B3352C' : 'var(--sub)');
+}
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => caches.open('saude365-shell-v2').then(c => c.keys()))
+      .then(keys => {
+        if(keys.length >= 3){
+          setOfflineStatus('✓ Pronto para uso offline', true);
+        }else{
+          setOfflineStatus('Preparando modo offline… recarregue em alguns segundos', null);
+          setTimeout(() => {
+            caches.open('saude365-shell-v2').then(c => c.keys()).then(k2 => {
+              setOfflineStatus(k2.length >= 3 ? '✓ Pronto para uso offline' : '⚠ Modo offline não confirmado — recarregue a página com internet', k2.length >= 3);
+            });
+          }, 3000);
+        }
+      })
+      .catch(() => setOfflineStatus('⚠ Modo offline indisponível neste navegador', false));
+  });
+}else{
+  setOfflineStatus('Este navegador não suporta modo offline', false);
+}
+</script>
+</body>
+</html>
