@@ -147,6 +147,34 @@ svg.chart{width:100%;height:170px;display:block;touch-action:pan-y}
 .searchbar input{flex:1}
 .result-hl{background:#FFE9A8;color:#1B2B28;border-radius:3px}
 .footer-tools{display:flex;gap:8px;margin-top:6px}
+/* registro rápido (3 botões) */
+.quick-h{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin:0 2px 8px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.qbtn{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);font-size:15px;font-weight:800;min-height:96px}
+.qbtn .qi{font-size:30px;line-height:1.1}
+.qbtn small{font-size:11px;font-weight:600;color:var(--sub);text-align:center}
+.qbtn:active{opacity:.7}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;align-items:flex-end}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--card);color:var(--ink);width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{font-size:20px;font-weight:800;margin-bottom:2px}
+.sheet .hint{font-size:13px;color:var(--sub);margin-bottom:10px}
+.sheet input,.sheet textarea{background:var(--bg);color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.opt{padding:13px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;color:var(--ink);font-size:15px;text-align:center}
+.opt small{display:block;font-size:11px;font-weight:600;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt.sel{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.opt.wide{grid-column:1/-1}
+.stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}
+.stepper button{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:28px;font-weight:700;color:var(--teal)}
+.stepper .big{font-size:42px;font-weight:800;min-width:140px;text-align:center;font-variant-numeric:tabular-nums}
+.pa-big{display:flex;align-items:center;gap:8px}
+.pa-big input{font-size:30px;font-weight:800;text-align:center;padding:12px 6px}
+.pa-big span{font-size:30px;color:var(--sub)}
+.q-err{color:#B3352C;font-size:13px;font-weight:700;min-height:18px;margin:6px 0}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#1B2B28;color:#fff;border-radius:12px;padding:12px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:45;font-weight:700;font-size:15px}
+.toast.show{display:flex}
+.toast button{background:none;border:none;color:#7FE0CC;font-weight:800;font-size:15px;padding:4px 2px}
 @media (prefers-reduced-motion:no-preference){
   .screen.active{animation:fade .18s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
@@ -188,6 +216,12 @@ table.rp-table td small,table.rp-table th small{display:block;color:#666;font-si
 
 <!-- ============ HOJE ============ -->
 <section class="screen active" id="scr-hoje">
+  <div class="quick-h">Registro rápido</div>
+  <div class="quick">
+    <button class="qbtn" onclick="openQuick('treino')"><span class="qi">🏋️</span>Treinei<small id="qSubTreino"></small></button>
+    <button class="qbtn" onclick="openQuick('pressao')"><span class="qi">🩺</span>Pressão<small id="qSubPressao"></small></button>
+    <button class="qbtn" onclick="openQuick('sono')"><span class="qi">😴</span>Dormi<small id="qSubSono"></small></button>
+  </div>
   <div id="insights"></div>
   <div class="grid2">
     <div class="stat" id="cardPA"><div class="lab"><span class="dot" style="background:var(--c-pa)"></span>Pressão</div><div class="val" id="lastPA">—</div><div class="when" id="lastPAw"></div></div>
@@ -209,7 +243,7 @@ table.rp-table td small,table.rp-table th small{display:block;color:#666;font-si
     <svg class="spark" id="paSpark" viewBox="0 0 300 64" preserveAspectRatio="none"></svg>
     <div class="legend"><span><i style="background:var(--c-pa)"></i>Sistólica</span><span><i style="background:var(--c-sono)"></i>Diastólica</span></div>
   </div>
-  <button class="btn-primary" onclick="newRecord()">＋ Novo registro</button>
+  <button class="btn-primary" onclick="newRecord()">＋ Registro completo</button>
   <div class="footer-tools">
     <button class="btn-ghost" onclick="exportData()">⬇︎ Backup (JSON)</button>
     <button class="btn-ghost" onclick="document.getElementById('importFile').click()">⬆︎ Restaurar</button>
@@ -311,6 +345,11 @@ table.rp-table td small,table.rp-table th small{display:block;color:#666;font-si
   </div>
   <div id="results"><div class="empty">Digite uma palavra para pesquisar em todos os registros.</div></div>
 </section>
+
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeQuick()">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastUndo" onclick="undoQuick()">Desfazer</button></div>
 
 <nav>
   <button id="nav-hoje" class="on" onclick="go('hoje')"><span class="ic">🏠</span>Hoje</button>
@@ -535,6 +574,7 @@ function renderHome(){
   makeTappable('cardAli',la);
   renderSpark(arr);
   renderInsights(arr);
+  renderQuickSubs(arr);
 }
 function renderSpark(arr){
   const pts=[];
@@ -1068,6 +1108,122 @@ function doSearch(){
       return '<div style="margin-bottom:4px;font-size:12px;color:var(--teal);font-weight:700">'+
         pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'</div>'+h;
     }).join('')+'</div>';
+}
+
+
+/* ---------- registro rápido: Treinei / Pressão / Dormi ----------
+   Cada botão salva um registro normal (mesmo formato do formulário completo),
+   só com o campo daquele botão. Histórico, análises e backup continuam iguais. */
+const TREINOS={
+  empurrar:{nome:'Empurrar',txt:'Empurrar — peitoral 65 kg 4×15, paralelas 65 kg 3×15, ombro 35 kg 3×10, esteira 15 min (6 km/h)'},
+  pernas:{nome:'Pernas',txt:'Pernas — leg press 90 kg 3×15, adutor 85 kg 3×15, abdutor 80 kg 3×12, esteira 15 min (6 km/h)'},
+  puxar:{nome:'Puxar',txt:'Puxar e abdômen — puxada 50 kg 3×10, bíceps 35 kg 3×10, abdominal declinado 6×20, esteira 15 min (6 km/h)'},
+  leve:{nome:'Leve',txt:'Leve — esteira em ritmo de conversa e alongamento do corpo todo'}
+};
+/* treino do plano para o dia/horário (seg empurrar, qua pernas, sex puxar, sáb manhã empurrar / noite pernas, dom manhã puxar / noite leve) */
+function treinoDoDia(d){
+  const w=d.getDay(),tarde=d.getHours()>=14;
+  if(w===1)return 'empurrar';if(w===3)return 'pernas';if(w===5)return 'puxar';
+  if(w===6)return tarde?'pernas':'empurrar';
+  if(w===0)return tarde?'leve':'puxar';
+  return null;
+}
+function ultimoTreino(k){
+  const nome=TREINOS[k].nome;
+  const e=lastWith(load(),x=>x.exe&&x.exe.indexOf(nome)===0);
+  return e?e.exe:TREINOS[k].txt;
+}
+let QS={tipo:null,treino:null,sonoMin:420,sonoQ:null};
+let lastQuickId=null,toastTimer=null;
+function $q(id){return document.getElementById(id)}
+function openQuick(tipo){
+  const arr=load();QS={tipo:tipo,treino:null,sonoMin:420,sonoQ:null};
+  let h='';
+  if(tipo==='treino'){
+    const sug=treinoDoDia(new Date());
+    const le=lastWith(arr,e=>e.exe);
+    h+='<h3>🏋️ Treinei</h3><div class="hint">Escolha o treino. O texto vem com o que você fez da última vez, e dá para mudar antes de salvar.</div><div class="opts">';
+    Object.keys(TREINOS).forEach(k=>{
+      h+='<button type="button" class="opt" data-t="'+k+'" onclick="pickTreino(\''+k+'\')">'+TREINOS[k].nome+(k===sug?'<small>plano de hoje</small>':'')+'</button>';
+    });
+    if(le)h+='<button type="button" class="opt wide" data-t="ultimo" onclick="pickTreino(\'ultimo\')">↻ Repetir o último<small>'+esc(le.exe)+'</small></button>';
+    h+='</div><textarea id="qExe" placeholder="O que você treinou hoje"></textarea>';
+    h+='<div class="q-err" id="qErr"></div><button class="btn-primary" onclick="saveQuick()">Salvar treino</button>';
+    $q('sheet').innerHTML=h+'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeQuick()">Cancelar</button>';
+    if(sug)pickTreino(sug);
+  }else if(tipo==='pressao'){
+    const lp=lastWith(arr,e=>e.pa&&e.pa.length);const m=lp?lp.pa[lp.pa.length-1]:null;
+    h+='<h3>🩺 Pressão</h3><div class="hint">Digite os números do aparelho.'+(m?' Última: '+m.s+'/'+m.d+' ('+relDate(lp.ts)+').':'')+'</div>';
+    h+='<div class="pa-big"><input type="number" inputmode="numeric" id="qS" placeholder="'+(m?m.s:'120')+'" aria-label="Sistólica"><span>/</span><input type="number" inputmode="numeric" id="qD" placeholder="'+(m?m.d:'80')+'" aria-label="Diastólica"></div>';
+    h+='<label for="qFC">Pulso (opcional)</label><input type="number" inputmode="numeric" id="qFC" placeholder="bpm">';
+    h+='<div class="q-err" id="qErr"></div><button class="btn-primary" onclick="saveQuick()">Salvar pressão</button>';
+    $q('sheet').innerHTML=h+'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeQuick()">Cancelar</button>';
+  }else if(tipo==='sono'){
+    const ls=lastWith(arr,e=>e.sonoMin);
+    if(ls)QS.sonoMin=ls.sonoMin;
+    h+='<h3>😴 Dormi</h3><div class="hint">'+(ls?'Já vem com o sono da última vez. Ajuste com − e +.':'Ajuste com − e +.')+'</div>';
+    h+='<div class="stepper"><button type="button" onclick="stepSono(-15)" aria-label="Menos 15 minutos">−</button><div class="big" id="qSonoV"></div><button type="button" onclick="stepSono(15)" aria-label="Mais 15 minutos">+</button></div>';
+    h+='<div class="hint" style="text-align:center">cada toque muda 15 minutos</div><div class="opts">';
+    ['Ótimo','Bom','Regular','Ruim'].forEach(q=>{h+='<button type="button" class="opt" data-q="'+q+'" onclick="pickSonoQ(\''+q+'\')">'+q+'</button>'});
+    h+='</div><div class="q-err" id="qErr"></div><button class="btn-primary" onclick="saveQuick()">Salvar sono</button>';
+    $q('sheet').innerHTML=h+'<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeQuick()">Cancelar</button>';
+    stepSono(0);
+  }
+  $q('sheetBg').classList.add('open');
+  if(tipo==='pressao')$q('qS').focus();
+}
+function closeQuick(){$q('sheetBg').classList.remove('open');$q('sheet').innerHTML='';QS.tipo=null}
+function pickTreino(k){
+  QS.treino=k;
+  document.querySelectorAll('#sheet .opt[data-t]').forEach(b=>b.classList.toggle('sel',b.dataset.t===k));
+  if(k==='ultimo'){const le=lastWith(load(),e=>e.exe);$q('qExe').value=le?le.exe:''}
+  else $q('qExe').value=ultimoTreino(k);
+}
+function stepSono(d){
+  QS.sonoMin=Math.max(0,Math.min(16*60,QS.sonoMin+d));
+  $q('qSonoV').textContent=minToHM(QS.sonoMin);
+}
+function pickSonoQ(q){
+  QS.sonoQ=QS.sonoQ===q?null:q;
+  document.querySelectorAll('#sheet .opt[data-q]').forEach(b=>b.classList.toggle('sel',b.dataset.q===QS.sonoQ));
+}
+function saveQuick(){
+  const e={id:Date.now()+''+Math.floor(Math.random()*1000),ts:Date.now(),pa:[],fc:[],sonoMin:null,sonoQ:null,peso:null,glicose:null,ali:null,exe:null,sup:null,mental:null,obs:null};
+  const err=t=>{$q('qErr').textContent=t};
+  let msg='';
+  if(QS.tipo==='treino'){
+    const t=$q('qExe').value.trim();
+    if(!t){err('Escolha um treino ou escreva o que fez.');return}
+    e.exe=t;msg='Treino salvo ✓';
+  }else if(QS.tipo==='pressao'){
+    const s=parseInt($q('qS').value),d=parseInt($q('qD').value),f=parseInt($q('qFC').value);
+    if(!s||!d){err('Digite os dois números, por exemplo 120 / 80.');return}
+    if(s<60||s>260||d<30||d>160||s<=d){err('Confira os números: o primeiro é o maior (ex.: 120 / 80).');return}
+    e.pa=[{s:s,d:d}];if(f&&f>20&&f<250)e.fc=[f];msg='Pressão '+s+'/'+d+' salva ✓';
+  }else if(QS.tipo==='sono'){
+    if(!QS.sonoMin){err('Ajuste as horas de sono.');return}
+    e.sonoMin=QS.sonoMin;e.sonoQ=QS.sonoQ;msg='Sono de '+minToHM(QS.sonoMin)+' salvo ✓';
+  }else return;
+  const arr=load();arr.push(e);arr.sort((a,b)=>a.ts-b.ts);persist(arr);
+  lastQuickId=e.id;
+  closeQuick();renderHome();showToast(msg,true);
+}
+function showToast(t,undo){
+  $q('toastTxt').textContent=t;$q('toastUndo').style.display=undo?'':'none';
+  $q('toast').classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$q('toast').classList.remove('show');lastQuickId=null},6000);
+}
+function undoQuick(){
+  if(!lastQuickId)return;
+  persist(load().filter(e=>e.id!==lastQuickId));lastQuickId=null;
+  renderHome();showToast('Registro desfeito',false);
+}
+function renderQuickSubs(arr){
+  const lp=lastWith(arr,e=>e.pa&&e.pa.length),ls=lastWith(arr,e=>e.sonoMin),le=lastWith(arr,e=>e.exe);
+  const sug=treinoDoDia(new Date());
+  $q('qSubTreino').textContent=sug?'hoje: '+TREINOS[sug].nome:(le?relDate(le.ts):'');
+  $q('qSubPressao').textContent=lp?relDate(lp.ts):'';
+  $q('qSubSono').textContent=ls?relDate(ls.ts):'';
 }
 
 /* ---------- backup / restauração ---------- */
