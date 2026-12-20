@@ -36,6 +36,11 @@ body{
 header{
   padding:18px 18px 10px; background:var(--bg);
 }
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.flags{display:flex;gap:4px}
+.flags button{border:2px solid transparent;background:none;border-radius:10px;font-size:22px;line-height:1;padding:4px 5px;min-width:40px;min-height:40px}
+.flags button.on{border-color:var(--teal);background:var(--teal-soft)}
+.mood b{font-weight:inherit}
 .brand{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
 .today{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
 .screen{display:none;padding:0 14px 20px}
@@ -147,6 +152,34 @@ svg.chart{width:100%;height:170px;display:block;touch-action:pan-y}
 .searchbar input{flex:1}
 .result-hl{background:#FFE9A8;color:#1B2B28;border-radius:3px}
 .footer-tools{display:flex;gap:8px;margin-top:6px}
+/* registro rápido (3 botões) */
+.quick-h{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin:0 2px 8px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.qbtn{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);font-size:15px;font-weight:800;min-height:96px}
+.qbtn .qi{font-size:30px;line-height:1.1}
+.qbtn small{font-size:11px;font-weight:600;color:var(--sub);text-align:center}
+.qbtn:active{opacity:.7}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;align-items:flex-end}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--card);color:var(--ink);width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h3{font-size:20px;font-weight:800;margin-bottom:2px}
+.sheet .hint{font-size:13px;color:var(--sub);margin-bottom:10px}
+.sheet input,.sheet textarea{background:var(--bg);color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.opt{padding:13px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;color:var(--ink);font-size:15px;text-align:center}
+.opt small{display:block;font-size:11px;font-weight:600;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt.sel{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.opt.wide{grid-column:1/-1}
+.stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}
+.stepper button{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:28px;font-weight:700;color:var(--teal)}
+.stepper .big{font-size:42px;font-weight:800;min-width:140px;text-align:center;font-variant-numeric:tabular-nums}
+.pa-big{display:flex;align-items:center;gap:8px}
+.pa-big input{font-size:30px;font-weight:800;text-align:center;padding:12px 6px}
+.pa-big span{font-size:30px;color:var(--sub)}
+.q-err{color:#B3352C;font-size:13px;font-weight:700;min-height:18px;margin:6px 0}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));background:#1B2B28;color:#fff;border-radius:12px;padding:12px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:45;font-weight:700;font-size:15px}
+.toast.show{display:flex}
+.toast button{background:none;border:none;color:#7FE0CC;font-weight:800;font-size:15px;padding:4px 2px}
 @media (prefers-reduced-motion:no-preference){
   .screen.active{animation:fade .18s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
@@ -178,99 +211,104 @@ table.rp-table td small,table.rp-table th small{display:block;color:#666;font-si
 <body>
 
 <header>
-  <div class="brand">Saúde 365</div>
+  <div class="toprow"><div class="brand" data-i18n="brand">Saúde 365</div>
+  <div class="flags" id="flags" role="group" aria-label="Idioma"><button type="button" data-l="pt" aria-label="Português" onclick="setLang('pt')">🇧🇷</button><button type="button" data-l="en" aria-label="English" onclick="setLang('en')">🇺🇸</button><button type="button" data-l="ja" aria-label="日本語" onclick="setLang('ja')">🇯🇵</button></div></div>
   <div class="today" id="todayLabel"></div>
 </header>
 
-<div class="notice" id="memNotice">
-  ⚠️ Este navegador não permitiu salvar dados permanentes. Os registros valem só para esta sessão. Baixe o arquivo e abra no navegador do celular para gravação permanente.
-</div>
+<div class="notice" id="memNotice" data-i18n="memNotice"></div>
 
 <!-- ============ HOJE ============ -->
 <section class="screen active" id="scr-hoje">
+  <div class="quick-h" data-i18n="quickH">Registro rápido</div>
+  <div class="quick">
+    <button class="qbtn" onclick="openQuick('treino')"><span class="qi">🏋️</span><span data-i18n="qTreinei">Treinei</span><small id="qSubTreino"></small></button>
+    <button class="qbtn" onclick="openQuick('pressao')"><span class="qi">🩺</span><span data-i18n="qPressao">Pressão</span><small id="qSubPressao"></small></button>
+    <button class="qbtn" onclick="openQuick('sono')"><span class="qi">😴</span><span data-i18n="qDormi">Dormi</span><small id="qSubSono"></small></button>
+  </div>
   <div id="insights"></div>
   <div class="grid2">
-    <div class="stat" id="cardPA"><div class="lab"><span class="dot" style="background:var(--c-pa)"></span>Pressão</div><div class="val" id="lastPA">—</div><div class="when" id="lastPAw"></div></div>
-    <div class="stat" id="cardFC"><div class="lab"><span class="dot" style="background:var(--c-fc)"></span>Freq. cardíaca</div><div class="val" id="lastFC">—</div><div class="when" id="lastFCw"></div></div>
-    <div class="stat" id="cardSono"><div class="lab"><span class="dot" style="background:var(--c-sono)"></span>Sono</div><div class="val" id="lastSono">—</div><div class="when" id="lastSonow"></div></div>
-    <div class="stat" id="cardExe"><div class="lab"><span class="dot" style="background:var(--c-exe)"></span>Treino</div><div class="val" id="lastExe" style="font-size:16px">—</div><div class="when" id="lastExew"></div></div>
+    <div class="stat" id="cardPA"><div class="lab"><span class="dot" style="background:var(--c-pa)"></span><span data-i18n="s_pa">Pressão</span></div><div class="val" id="lastPA">—</div><div class="when" id="lastPAw"></div></div>
+    <div class="stat" id="cardFC"><div class="lab"><span class="dot" style="background:var(--c-fc)"></span><span data-i18n="s_fc">Freq. cardíaca</span></div><div class="val" id="lastFC">—</div><div class="when" id="lastFCw"></div></div>
+    <div class="stat" id="cardSono"><div class="lab"><span class="dot" style="background:var(--c-sono)"></span><span data-i18n="s_sono">Sono</span></div><div class="val" id="lastSono">—</div><div class="when" id="lastSonow"></div></div>
+    <div class="stat" id="cardExe"><div class="lab"><span class="dot" style="background:var(--c-exe)"></span><span data-i18n="s_exe">Treino</span></div><div class="val" id="lastExe" style="font-size:16px">—</div><div class="when" id="lastExew"></div></div>
   </div>
   <div class="grid2" id="grid2Extra" style="display:none;margin-top:10px">
-    <div class="stat" id="cardPeso" style="display:none"><div class="lab"><span class="dot" style="background:var(--c-peso)"></span>Peso</div><div class="val" id="lastPeso">—</div><div class="when" id="lastPesow"></div></div>
-    <div class="stat" id="cardGlic" style="display:none"><div class="lab"><span class="dot" style="background:var(--c-glic)"></span>Glicose</div><div class="val" id="lastGlic">—</div><div class="when" id="lastGlicw"></div></div>
+    <div class="stat" id="cardPeso" style="display:none"><div class="lab"><span class="dot" style="background:var(--c-peso)"></span><span data-i18n="s_peso">Peso</span></div><div class="val" id="lastPeso">—</div><div class="when" id="lastPesow"></div></div>
+    <div class="stat" id="cardGlic" style="display:none"><div class="lab"><span class="dot" style="background:var(--c-glic)"></span><span data-i18n="s_glic">Glicose</span></div><div class="val" id="lastGlic">—</div><div class="when" id="lastGlicw"></div></div>
   </div>
   <div class="card" id="cardAli" style="margin-top:12px">
-    <h2>Última refeição</h2>
-    <div id="lastAli" class="empty">Nenhum registro ainda.</div>
+    <h2 data-i18n="lastMeal">Última refeição</h2>
+    <div id="lastAli" class="empty"></div>
     <div id="aliStale"></div>
   </div>
   <div class="card" id="paCard" style="display:none">
-    <h2>Pressão — últimos 14 registros</h2>
+    <h2 data-i18n="pa14">Pressão — últimos 14 registros</h2>
     <svg class="spark" id="paSpark" viewBox="0 0 300 64" preserveAspectRatio="none"></svg>
-    <div class="legend"><span><i style="background:var(--c-pa)"></i>Sistólica</span><span><i style="background:var(--c-sono)"></i>Diastólica</span></div>
+    <div class="legend"><span><i style="background:var(--c-pa)"></i><span data-i18n="sist">Sistólica</span></span><span><i style="background:var(--c-sono)"></i><span data-i18n="diast">Diastólica</span></span></div>
   </div>
-  <button class="btn-primary" onclick="newRecord()">＋ Novo registro</button>
+  <button class="btn-primary" onclick="newRecord()" data-i18n="fullEntry">＋ Registro completo</button>
   <div class="footer-tools">
-    <button class="btn-ghost" onclick="exportData()">⬇︎ Backup (JSON)</button>
-    <button class="btn-ghost" onclick="document.getElementById('importFile').click()">⬆︎ Restaurar</button>
+    <button class="btn-ghost" onclick="exportData()" data-i18n="backup">⬇︎ Backup (JSON)</button>
+    <button class="btn-ghost" onclick="document.getElementById('importFile').click()" data-i18n="restore">⬆︎ Restaurar</button>
     <input type="file" id="importFile" accept=".json,application/json,text/plain" style="display:none" onchange="importData(this)">
   </div>
   <button class="btn-ghost" id="themeToggleBtn" style="width:100%;margin-top:8px" onclick="toggleTheme()">🌙 Modo escuro</button>
-  <div id="offlineStatus" style="font-size:12px;color:var(--sub);text-align:center;margin-top:10px">Verificando modo offline…</div>
+  <div id="offlineStatus" style="font-size:12px;color:var(--sub);text-align:center;margin-top:10px"></div>
 </section>
 
 <!-- ============ NOVO ============ -->
 <section class="screen" id="scr-novo">
   <div class="card">
     <div class="row">
-      <div><label for="fData">Data</label><input type="date" id="fData"></div>
-      <div><label for="fHora">Hora</label><input type="time" id="fHora"></div>
+      <div><label for="fData" data-i18n="date">Data</label><input type="date" id="fData"></div>
+      <div><label for="fHora" data-i18n="time">Hora</label><input type="time" id="fHora"></div>
     </div>
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-pa)"></span><b>Pressão arterial</b></div>
+    <div class="section-tag"><span class="dot" style="background:var(--c-pa)"></span><b data-i18n="sec_pa">Pressão arterial</b></div>
     <div id="paList"></div>
-    <button class="btn-mini" onclick="addPARow()">＋ adicionar medição</button>
+    <button class="btn-mini" onclick="addPARow()" data-i18n="addReading">＋ adicionar medição</button>
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-fc)"></span><b>Frequência cardíaca</b></div>
+    <div class="section-tag"><span class="dot" style="background:var(--c-fc)"></span><b data-i18n="sec_fc">Frequência cardíaca</b></div>
     <div id="fcList"></div>
-    <button class="btn-mini" onclick="addFCRow()">＋ adicionar medição</button>
+    <button class="btn-mini" onclick="addFCRow()" data-i18n="addReading">＋ adicionar medição</button>
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-peso)"></span><b>Peso</b></div>
+    <div class="section-tag"><span class="dot" style="background:var(--c-peso)"></span><b data-i18n="s_peso">Peso</b></div>
     <input type="number" id="fPeso" inputmode="decimal" step="0.1" placeholder="kg">
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-glic)"></span><b>Glicose</b></div>
+    <div class="section-tag"><span class="dot" style="background:var(--c-glic)"></span><b data-i18n="s_glic">Glicose</b></div>
     <input type="number" id="fGlic" inputmode="numeric" placeholder="mg/dL">
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-sono)"></span><b>Sono</b></div>
+    <div class="section-tag"><span class="dot" style="background:var(--c-sono)"></span><b data-i18n="s_sono">Sono</b></div>
     <div class="row">
-      <div><label for="fSonoH">Horas</label><input type="number" id="fSonoH" inputmode="numeric" min="0" max="23" placeholder="7"></div>
-      <div><label for="fSonoM">Minutos</label><input type="number" id="fSonoM" inputmode="numeric" min="0" max="59" placeholder="30"></div>
-      <div><label for="fSonoQ">Qualidade</label>
-        <select id="fSonoQ"><option value="">—</option><option>Ótimo</option><option>Bom</option><option>Regular</option><option>Ruim</option></select>
+      <div><label for="fSonoH" data-i18n="hours">Horas</label><input type="number" id="fSonoH" inputmode="numeric" min="0" max="23" placeholder="7"></div>
+      <div><label for="fSonoM" data-i18n="minutes">Minutos</label><input type="number" id="fSonoM" inputmode="numeric" min="0" max="59" placeholder="30"></div>
+      <div><label for="fSonoQ" data-i18n="quality">Qualidade</label>
+        <select id="fSonoQ"><option value="">—</option><option value="Ótimo" data-q="0">Ótimo</option><option value="Bom" data-q="1">Bom</option><option value="Regular" data-q="2">Regular</option><option value="Ruim" data-q="3">Ruim</option></select>
       </div>
     </div>
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-ali)"></span><b>Alimentação</b></div>
-    <textarea id="fAli" placeholder="Ex.: 3 onigiris, 2 ovos cozidos, salada, barra inバー 15g…"></textarea>
+    <div class="section-tag"><span class="dot" style="background:var(--c-ali)"></span><b data-i18n="sec_ali">Alimentação</b></div>
+    <textarea id="fAli" data-i18n-ph="ph_ali"></textarea>
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-exe)"></span><b>Exercícios</b></div>
-    <textarea id="fExe" placeholder="Ex.: Superiores — supino máquina 3×10, remada 3×12… (60 min)"></textarea>
+    <div class="section-tag"><span class="dot" style="background:var(--c-exe)"></span><b data-i18n="sec_exe">Exercícios</b></div>
+    <textarea id="fExe" data-i18n-ph="ph_exe"></textarea>
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-sup)"></span><b>Suplementos</b></div>
-    <input type="text" id="fSup" placeholder="Ex.: B12, D3, K2">
+    <div class="section-tag"><span class="dot" style="background:var(--c-sup)"></span><b data-i18n="sec_sup">Suplementos</b></div>
+    <input type="text" id="fSup" data-i18n-ph="ph_sup">
 
-    <div class="section-tag"><span class="dot" style="background:var(--c-men)"></span><b>Estado mental</b></div>
+    <div class="section-tag"><span class="dot" style="background:var(--c-men)"></span><b data-i18n="sec_men">Estado mental</b></div>
     <div class="moods" id="moods">
-      <button type="button" class="mood" data-v="Ótimo"><span>😄</span>Ótimo</button>
-      <button type="button" class="mood" data-v="Bem"><span>🙂</span>Bem</button>
-      <button type="button" class="mood" data-v="Neutro"><span>😐</span>Neutro</button>
-      <button type="button" class="mood" data-v="Cansado"><span>😮‍💨</span>Cansado</button>
-      <button type="button" class="mood" data-v="Estressado"><span>😣</span>Estressado</button>
-      <button type="button" class="mood" data-v="Triste"><span>😔</span>Triste</button>
+      <button type="button" class="mood" data-v="Ótimo"><span>😄</span><b data-m="0">Ótimo</b></button>
+      <button type="button" class="mood" data-v="Bem"><span>🙂</span><b data-m="1">Bem</b></button>
+      <button type="button" class="mood" data-v="Neutro"><span>😐</span><b data-m="2">Neutro</b></button>
+      <button type="button" class="mood" data-v="Cansado"><span>😮‍💨</span><b data-m="3">Cansado</b></button>
+      <button type="button" class="mood" data-v="Estressado"><span>😣</span><b data-m="4">Estressado</b></button>
+      <button type="button" class="mood" data-v="Triste"><span>😔</span><b data-m="5">Triste</b></button>
     </div>
 
-    <label for="fObs">Observações</label>
-    <textarea id="fObs" placeholder="Qualquer anotação livre…"></textarea>
+    <label for="fObs" data-i18n="obs">Observações</label>
+    <textarea id="fObs" data-i18n-ph="ph_obs"></textarea>
 
     <div style="margin-top:16px">
       <button class="btn-primary" id="saveBtn" onclick="saveEntry()">Salvar registro</button>
@@ -286,19 +324,19 @@ table.rp-table td small,table.rp-table th small{display:block;color:#666;font-si
 <!-- ============ ANÁLISES ============ -->
 <section class="screen" id="scr-anal">
   <div class="seg" id="segPer">
-    <button data-p="7" class="on" onclick="setPer(7,this)">7 dias</button>
-    <button data-p="30" onclick="setPer(30,this)">30 dias</button>
-    <button data-p="90" onclick="setPer(90,this)">90 dias</button>
+    <button data-p="7" class="on" onclick="setPer(7,this)" data-i18n="d7">7 dias</button>
+    <button data-p="30" onclick="setPer(30,this)" data-i18n="d30">30 dias</button>
+    <button data-p="90" onclick="setPer(90,this)" data-i18n="d90">90 dias</button>
   </div>
   <div id="analBody"></div>
-  <button class="btn-ghost" style="width:100%;margin-top:4px" onclick="openReport()">📄 Gerar relatório para o médico (PT / 日本語)</button>
+  <button class="btn-ghost" style="width:100%;margin-top:4px" onclick="openReport()" data-i18n="reportBtn">📄 Gerar relatório para o médico (PT / 日本語)</button>
 </section>
 
 <!-- ============ RELATÓRIO ============ -->
 <section class="screen" id="scr-relatorio">
   <div style="display:flex;gap:8px;margin-bottom:12px">
-    <button class="btn-ghost" onclick="go('anal')">← Voltar</button>
-    <button class="btn-primary" style="flex:1" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+    <button class="btn-ghost" onclick="go('anal')" data-i18n="back">← Voltar</button>
+    <button class="btn-primary" style="flex:1" onclick="window.print()" data-i18n="print">🖨 Imprimir / Salvar PDF</button>
   </div>
   <div id="printReport"></div>
 </section>
@@ -306,21 +344,46 @@ table.rp-table td small,table.rp-table th small{display:block;color:#666;font-si
 <!-- ============ BUSCA ============ -->
 <section class="screen" id="scr-busca">
   <div class="searchbar">
-    <input type="text" id="q" placeholder="banana, treino, tristeza…" onkeydown="if(event.key==='Enter')doSearch()">
-    <button class="btn-ghost" onclick="doSearch()">Buscar</button>
+    <input type="text" id="q" data-i18n-ph="ph_q" onkeydown="if(event.key==='Enter')doSearch()">
+    <button class="btn-ghost" onclick="doSearch()" data-i18n="search">Buscar</button>
   </div>
-  <div id="results"><div class="empty">Digite uma palavra para pesquisar em todos os registros.</div></div>
+  <div id="results"><div class="empty" data-i18n="searchHint"></div></div>
 </section>
 
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeQuick()">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast"><span id="toastTxt"></span><button id="toastUndo" onclick="undoQuick()" data-i18n="undo">Desfazer</button></div>
+
 <nav>
-  <button id="nav-hoje" class="on" onclick="go('hoje')"><span class="ic">🏠</span>Hoje</button>
-  <button id="nav-novo" onclick="newRecord()"><span class="ic">➕</span>Novo</button>
-  <button id="nav-anal" onclick="go('anal')"><span class="ic">📈</span>Análises</button>
-  <button id="nav-hist" onclick="go('hist')"><span class="ic">📅</span>Histórico</button>
-  <button id="nav-busca" onclick="go('busca')"><span class="ic">🔍</span>Busca</button>
+  <button id="nav-hoje" class="on" onclick="go('hoje')"><span class="ic">🏠</span><span data-i18n="nav_hoje">Hoje</span></button>
+  <button id="nav-novo" onclick="newRecord()"><span class="ic">➕</span><span data-i18n="nav_novo">Novo</span></button>
+  <button id="nav-anal" onclick="go('anal')"><span class="ic">📈</span><span data-i18n="nav_anal">Análises</span></button>
+  <button id="nav-hist" onclick="go('hist')"><span class="ic">📅</span><span data-i18n="nav_hist">Histórico</span></button>
+  <button id="nav-busca" onclick="go('busca')"><span class="ic">🔍</span><span data-i18n="nav_busca">Busca</span></button>
 </nav>
 
 <script>
+/* ---------- idiomas (português / English / 日本語) ---------- */
+const LANGS=['pt','en','ja'];
+const TXT={"brand":["Saúde 365","Health 365","健康365"],"memNotice":["⚠️ Este navegador não permitiu salvar dados permanentes. Os registros valem só para esta sessão. Baixe o arquivo e abra no navegador do celular para gravação permanente.","⚠️ This browser did not allow permanent data storage. Entries will only last for this session. Download the file and open it in your phone's browser for permanent storage.","⚠️このブラウザではデータを永続的に保存できませんでした。記録はこのセッション限りです。永続的に保存するには、ファイルをダウンロードしてスマートフォンのブラウザで開いてください。"],"quickH":["Registro rápido","Quick log","クイック記録"],"qTreinei":["Treinei","Worked out","運動した"],"qPressao":["Pressão","Blood pressure","血圧"],"qDormi":["Dormi","Slept","睡眠"],"s_pa":["Pressão","Blood Pressure","血圧"],"s_fc":["Freq. cardíaca","Heart Rate","心拍数"],"s_sono":["Sono","Sleep","睡眠"],"s_exe":["Treino","Workout","運動"],"s_peso":["Peso","Weight","体重"],"s_glic":["Glicose","Glucose","血糖値"],"lastMeal":["Última refeição","Last Meal","最後の食事"],"noEntry":["Nenhum registro ainda.","No entry yet.","まだ記録がありません。"],"pa14":["Pressão — últimos 14 registros","Blood Pressure — Last 14 Readings","血圧 — 直近14件の記録"],"sist":["Sistólica","Systolic","収縮期"],"diast":["Diastólica","Diastolic","拡張期"],"fullEntry":["＋ Registro completo","＋ Full entry","＋ 詳細な記録"],"backup":["⬇︎ Backup (JSON)","⬇︎ Backup (JSON)","⬇︎ バックアップ (JSON)"],"restore":["⬆︎ Restaurar","⬆︎ Restore","⬆︎ 復元"],"dark":["🌙 Modo escuro","🌙 Dark Mode","🌙 ダークモード"],"light":["☀️ Modo claro","☀️ Light Mode","☀️ ライトモード"],"offChecking":["Verificando modo offline…","Checking offline mode…","オフラインモードを確認中…"],"offReady":["✓ Pronto para uso offline","✓ Ready to use offline","✓ オフラインで使用できます"],"offPrep":["Preparando modo offline… recarregue em alguns segundos","Preparing offline mode… reload in a few seconds","オフラインモードを準備中…数秒後に再読み込みしてください"],"offNotConf":["⚠ Modo offline não confirmado — recarregue a página com internet","⚠ Offline mode not confirmed — reload the page while online","⚠ オフラインモードを確認できません — インターネット接続中に再読み込みしてください"],"offUnavail":["⚠ Modo offline indisponível neste navegador","⚠ Offline mode unavailable in this browser","⚠ このブラウザではオフラインモードを使えません"],"offNoSup":["Este navegador não suporta modo offline","This browser does not support offline mode","このブラウザはオフラインモードに対応していません"],"date":["Data","Date","日付"],"time":["Hora","Time","時刻"],"sec_pa":["Pressão arterial","Blood Pressure","血圧"],"addReading":["＋ adicionar medição","＋ add reading","＋ 測定を追加"],"sec_fc":["Frequência cardíaca","Heart Rate","心拍数"],"hours":["Horas","Hours","時間"],"minutes":["Minutos","Minutes","分"],"quality":["Qualidade","Quality","質"],"sec_ali":["Alimentação","Meals","食事"],"ph_ali":["Ex.: 3 onigiris, 2 ovos cozidos, salada, barra de proteína 15g…","E.g.: 3 onigiri, 2 boiled eggs, salad, 15g protein bar…","例：おにぎり3個、ゆで卵2個、サラダ、プロテインバー15g…"],"sec_exe":["Exercícios","Exercise","運動"],"ph_exe":["Ex.: Superiores — supino máquina 3×10, remada 3×12… (60 min)","E.g.: Upper body — machine bench press 3×10, row 3×12… (60 min)","例：上半身 — マシンベンチプレス3×10、ローイング3×12…（60分）"],"sec_sup":["Suplementos","Supplements","サプリメント"],"ph_sup":["Ex.: B12, D3, K2","E.g.: B12, D3, K2","例：B12、D3、K2"],"sec_men":["Estado mental","Mood","気分"],"obs":["Observações","Notes","メモ"],"ph_obs":["Qualquer anotação livre…","Any free-form notes…","自由にメモ…"],"saveEntry":["Salvar registro","Save Entry","保存"],"saveChanges":["Salvar alterações","Save Changes","変更を保存"],"d7":["7 dias","7 days","7日間"],"d30":["30 dias","30 days","30日間"],"d90":["90 dias","90 days","90日間"],"reportBtn":["📄 Gerar relatório para o médico (PT / 日本語)","📄 Generate report for your doctor (EN / 日本語)","📄 医師向けレポートを作成"],"back":["← Voltar","← Back","← 戻る"],"print":["🖨 Imprimir / Salvar PDF","🖨 Print / Save PDF","🖨 印刷 / PDF保存"],"ph_q":["banana, treino, tristeza…","banana, workout, sad…","バナナ、運動、悲しい…"],"search":["Buscar","Search","検索"],"searchHint":["Digite uma palavra para pesquisar em todos os registros.","Type a word to search all entries.","検索したい言葉を入力してください。"],"nav_hoje":["Hoje","Today","今日"],"nav_novo":["Novo","New","新規"],"nav_anal":["Análises","Analytics","分析"],"nav_hist":["Histórico","History","履歴"],"nav_busca":["Busca","Search","検索"],"today":["Hoje","Today","今日"],"yesterday":["Ontem","Yesterday","昨日"],"enterDate":["Informe a data.","Please enter a date.","日付を入力してください。"],"fillOne":["Preencha pelo menos um campo.","Please fill in at least one field.","少なくとも1つの項目を入力してください。"],"delQ":["Excluir este registro?","Delete this entry?","この記録を削除しますか？"],"stale":["⏰ Nenhum registro de alimentação nas últimas 24h.","⏰ No meal logged in the last 24h.","⏰ 過去24時間、食事の記録がありません。"],"tr_sys":["A média da sistólica","Average systolic","収縮期血圧の平均"],"tr_dia":["A média da diastólica","Average diastolic","拡張期血圧の平均"],"tr_fc":["A frequência cardíaca média","Average heart rate","心拍数の平均"],"tr_sono":["A média de sono","Average sleep","睡眠時間の平均"],"tr_peso":["O peso médio","Average weight","体重の平均"],"tr_glic":["A glicose média","Average glucose","血糖値の平均"],"trend":["{e} {l} dos últimos 7 dias {v} <b>{d}</b> em relação à semana anterior ({c} vs {p}).","{e} {l} over the last 7 days {v} by <b>{d}</b> compared to the previous week ({c} vs {p}).","{e} 直近7日間の{l}は、前週と比べ<b>{d}</b>{v}しました（{c} 対 {p}）。"],"up":["subiu","rose","上昇"],"down":["caiu","fell","低下"],"sleepLow":["😴 Sua média de sono nos últimos 7 dias está em <b>{0}</b> — abaixo do recomendado.","😴 Your average sleep over the last 7 days is <b>{0}</b> — below the recommended amount.","😴 直近7日間の平均睡眠時間は<b>{0}</b>で、推奨時間を下回っています。"],"noWorkout":["🏋️ Nenhum treino registrado nos últimos 7 dias (vs {0} na semana anterior).","🏋️ No workouts logged in the last 7 days (vs {0} the previous week).","🏋️ 直近7日間、運動の記録がありません（前週は{0}回）。"],"workedX":["🏋️ Você treinou <b>{0}x</b> nos últimos 7 dias, contra {1}x na semana anterior.","🏋️ You worked out <b>{0}x</b> in the last 7 days, vs {1}x the previous week.","🏋️ 直近7日間で<b>{0}回</b>運動しました（前週は{1}回）。"],"sleepBP":["🔎 Nos dias com menos de 6h de sono (últimos 30 dias), sua sistólica média foi <b>{0} mmHg maior</b> do que nos dias com sono adequado ({1} vs {2}).","🔎 On days with less than 6h of sleep (last 30 days), your average systolic was <b>{0} mmHg higher</b> than on days with adequate sleep ({1} vs {2}).","🔎 睡眠6時間未満の日（直近30日間）は、十分な睡眠を取った日と比べて収縮期血圧の平均が<b>{0}mmHg高く</b>なっています（{1} 対 {2}）。"],"edit":["editar","edit","編集"],"del":["excluir","delete","削除"],"histEmpty":["Nenhum registro ainda. Toque em ＋ Novo para começar.","No entries yet. Tap ＋ New to get started.","まだ記録がありません。＋新規をタップして始めましょう。"],"chartHint":["👆 toque e arraste para ver os valores","👆 tap and drag to see values","👆 タップ＆ドラッグで数値を表示"],"c_sys":["Sistólica média","Avg. Systolic","平均収縮期血圧"],"c_dia":["Diastólica média","Avg. Diastolic","平均拡張期血圧"],"c_fc":["FC média","Avg. Heart Rate","平均心拍数"],"c_sono":["Sono médio","Avg. Sleep","平均睡眠"],"c_peso":["Peso médio","Avg. Weight","平均体重"],"c_glic":["Glicose média","Avg. Glucose","平均血糖値"],"c_treinos":["Treinos","Workouts","運動回数"],"c_regs":["Registros","Entries","記録数"],"analEmpty":["Sem dados ainda. Registre alguns dias e volte aqui.","No data yet. Log a few days and come back here.","まだデータがありません。数日記録してから見てください。"],"noEntriesDays":["Nenhum registro nos últimos {0} dias.","No entries in the last {0} days.","直近{0}日間に記録がありません。"],"a_pa":["Pressão média","Avg. Blood Pressure","平均血圧"],"inPeriod":["no período","in period","期間内"],"ch_pa":["Pressão arterial (média diária)","Blood Pressure (daily average)","血圧（日別平均）"],"ch_fc":["Frequência cardíaca (média diária)","Heart Rate (daily average)","心拍数（日別平均）"],"ch_sono":["Sono por dia","Sleep per Day","1日の睡眠時間"],"ch_peso":["Peso (média diária)","Weight (daily average)","体重（日別平均）"],"ch_glic":["Glicose (média diária)","Glucose (daily average)","血糖値（日別平均）"],"wk":["Semana atual × anterior","This Week vs. Last Week","今週 × 先週"],"wkCur":["7d","7d","直近7日"],"wkPrev":["7d ant.","Prev. 7d","前7日"],"mo":["Mês atual × anterior ({0} × {1})","This Month vs. Last Month ({0} vs {1})","今月 × 先月（{0} × {1}）"],"moCur":["Atual","Current","今月"],"moPrev":["Anterior","Previous","先月"],"r_noData":["Ainda não há registros para gerar o relatório.","There are no entries yet to generate a report.","レポートを作成できる記録がまだありません。"],"r_noPeriod":["Nenhum registro no período selecionado ({0} dias). Troque o período em Análises antes de gerar.","No entries in the selected period ({0} days). Change the period in Analytics before generating.","選択した期間（{0}日間）に記録がありません。「分析」で期間を変更してから作成してください。"],"r_title":["Relatório de Saúde","Health Report","健康レポート"],"r_period":["Período","Period","期間"],"r_days":["{0} dias","{0} days","{0}日間"],"r_gen":["Gerado em","Generated on","作成日"],"r_avg":["Médias do período","Period Averages","期間の平均値"],"r_pa":["Pressão arterial","Blood Pressure","血圧"],"r_fc":["Freq. cardíaca","Heart Rate","心拍数"],"r_sono":["Sono","Sleep","睡眠"],"r_peso":["Peso","Weight","体重"],"r_glic":["Glicose","Glucose","血糖値"],"r_treinos":["Treinos","Workouts","運動回数"],"r_trend":["Pressão arterial — evolução","Blood Pressure — Trend","血圧の推移"],"r_det":["Registros detalhados","Detailed Entries","詳細記録"],"r_date":["Data","Date","日付"],"r_bp":["PA","BP","血圧"],"r_hr":["FC","HR","心拍数"],"r_wo":["Treino","Workout","運動"],"r_disc":["Relatório gerado automaticamente com base em registros feitos pelo próprio paciente, sem validação clínica.","This report was generated automatically from entries logged by the patient themselves, without clinical validation.","本レポートは患者自身の記録に基づき自動生成されたものであり、医学的な検証は行われていません。"],"r_err":["Não foi possível gerar o relatório. Erro técnico: ","Could not generate the report. Technical error: ","レポートを作成できませんでした。エラー: "],"b_none":["Ainda não há registros para salvar.","There are no entries yet to save.","保存できる記録がまだありません。"],"b_title":["Backup Saúde 365","Health 365 Backup","健康365バックアップ"],"copyTitle":["Copie o backup abaixo","Copy the backup below","以下のバックアップをコピーしてください"],"copyHint":["Selecione tudo, copie e cole em uma nota ou e-mail para guardar.","Select all, copy, and paste it into a note or email to save it.","すべて選択してコピーし、メモやメールに貼り付けて保存してください。"],"copy":["Copiar","Copy","コピー"],"close":["Fechar","Close","閉じる"],"copied":["Copiado! Cole em uma nota ou e-mail para guardar.","Copied! Paste it into a note or email to save it.","コピーしました！メモやメールに貼り付けて保存してください。"],"copyManual":["Selecione o texto e copie manualmente.","Select the text and copy it manually.","テキストを選択して手動でコピーしてください。"],"restored":["{0} registro(s) restaurado(s).","{0} entr(y/ies) restored.","{0}件の記録を復元しました。"],"invalid":["Arquivo inválido. Use um backup gerado por este app.","Invalid file. Please use a backup generated by this app.","無効なファイルです。このアプリで作成したバックアップを使用してください。"],"q_treino_h":["🏋️ Treinei","🏋️ Worked out","🏋️ 運動した"],"q_treino_hint":["Escolha o treino. O texto vem com o que você fez da última vez, e dá para mudar antes de salvar.","Pick the workout. The text comes from what you did last time, and you can change it before saving.","トレーニングを選んでください。前回の内容が入るので、保存前に変更できます。"],"q_plan":["plano de hoje","today's plan","今日の予定"],"q_repeat":["↻ Repetir o último","↻ Repeat the last one","↻ 前回と同じ"],"q_exe_ph":["O que você treinou hoje","What you trained today","今日のトレーニング内容"],"q_saveTreino":["Salvar treino","Save workout","運動を保存"],"cancel":["Cancelar","Cancel","キャンセル"],"q_pa_h":["🩺 Pressão","🩺 Blood pressure","🩺 血圧"],"q_pa_hint":["Digite os números do aparelho.","Type the numbers from the monitor.","血圧計の数値を入力してください。"],"q_last":[" Última: {0} ({1})."," Last: {0} ({1})."," 前回：{0}（{1}）"],"q_pulse":["Pulso (opcional)","Pulse (optional)","脈拍（任意）"],"q_savePa":["Salvar pressão","Save blood pressure","血圧を保存"],"q_sono_h":["😴 Dormi","😴 Slept","😴 睡眠"],"q_sono_hint1":["Já vem com o sono da última vez. Ajuste com − e +.","It starts with your last sleep. Adjust with − and +.","前回の睡眠時間が入っています。−と＋で調整してください。"],"q_sono_hint2":["Ajuste com − e +.","Adjust with − and +.","−と＋で調整してください。"],"q_step":["cada toque muda 15 minutos","each tap changes 15 minutes","1回のタップで15分変わります"],"q_saveSono":["Salvar sono","Save sleep","睡眠を保存"],"e_treino":["Escolha um treino ou escreva o que fez.","Pick a workout or type what you did.","運動を選ぶか、内容を入力してください。"],"e_pa2":["Digite os dois números, por exemplo 120 / 80.","Type both numbers, for example 120 / 80.","2つの数値を入力してください（例：120 / 80）。"],"e_pa":["Confira os números: o primeiro é o maior (ex.: 120 / 80).","Check the numbers: the first one is the higher one (e.g. 120 / 80).","数値を確認してください。最初の数値が大きい方です（例：120 / 80）。"],"e_sono":["Ajuste as horas de sono.","Adjust the hours of sleep.","睡眠時間を調整してください。"],"ok_treino":["Treino salvo ✓","Workout saved ✓","運動を保存しました ✓"],"ok_pa":["Pressão {0} salva ✓","Blood pressure {0} saved ✓","血圧 {0} を保存しました ✓"],"ok_sono":["Sono de {0} salvo ✓","Sleep of {0} saved ✓","睡眠 {0} を保存しました ✓"],"undo":["Desfazer","Undo","元に戻す"],"undone":["Registro desfeito","Entry undone","記録を取り消しました"],"sub_today":["hoje: {0}","today: {0}","今日：{0}"],"notFound":["Nada encontrado para “{0}”.","Nothing found for “{0}”.","「{0}」に一致する記録はありません。"],"results":["{0} resultados","{0} results","{0}件"],"result1":["1 resultado","1 result","1件"],"langLabel":["Idioma","Language","言語"]};
+const VALS={ /* valores guardados sempre em português; mostrados no idioma escolhido */
+  mental:[['Ótimo','Great','最高'],['Bem','Good','良い'],['Neutro','Neutral','普通'],['Cansado','Tired','疲れた'],['Estressado','Stressed','ストレス'],['Triste','Sad','悲しい']],
+  sonoQ:[['Ótimo','Great','良好'],['Bom','Good','良い'],['Regular','Fair','普通'],['Ruim','Poor','悪い']]
+};
+let LANG=(function(){
+  try{const s=localStorage.getItem('saude365_lang');if(LANGS.indexOf(s)>=0)return s}catch(e){}
+  const n=String(navigator.language||'pt').slice(0,2).toLowerCase();
+  return n==='ja'?'ja':(n==='pt'?'pt':(n==='en'?'en':'pt'));
+})();
+function li(){return LANGS.indexOf(LANG)}
+function t(k){const r=TXT[k];let s=r?r[li()]:k;for(let i=1;i<arguments.length;i++)s=s.split('{'+(i-1)+'}').join(arguments[i]);return s}
+function tjp(k){const r=TXT[k];return r?r[2]:k}
+/* valor de humor/qualidade em qualquer idioma -> forma guardada (português) */
+function canon(f,v){if(!v)return v;const row=VALS[f].find(r=>r.indexOf(v)>=0);return row?row[0]:v}
+/* forma guardada -> idioma atual */
+function tv(f,v){if(!v)return v;const row=VALS[f].find(r=>r.indexOf(v)>=0);return row?row[li()]:v}
+
 /* ---------- storage (localStorage + fallback memória) ---------- */
 const KEY='saude365_v1';
 let MEM=null;
@@ -336,10 +399,11 @@ function persist(arr){
 }
 
 /* ---------- utilidades ---------- */
-const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const MESES_L={pt:['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],en:['January','February','March','April','May','June','July','August','September','October','November','December'],ja:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']};
+const DIAS_L={pt:['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ja:['日','月','火','水','木','金','土']};
+function MES(){return MESES_L[LANG]}
 function pad(n){return String(n).padStart(2,'0')}
-function fmtDia(d){return DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()].toLowerCase()}
+function fmtDia(d){const D=DIAS_L[LANG],M=MESES_L[LANG];if(LANG==='ja')return M[d.getMonth()]+d.getDate()+'日（'+D[d.getDay()]+'）';if(LANG==='en')return D[d.getDay()]+', '+M[d.getMonth()]+' '+d.getDate();return D[d.getDay()]+', '+d.getDate()+' de '+M[d.getMonth()].toLowerCase()}
 function fmtHora(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
 function fmtCurto(ts){const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+fmtHora(ts)}
 function relDate(ts){
@@ -348,8 +412,8 @@ function relDate(ts){
   const y=new Date(now);y.setDate(y.getDate()-1);
   const isYesterday=d.getFullYear()===y.getFullYear()&&d.getMonth()===y.getMonth()&&d.getDate()===y.getDate();
   const hm=fmtHora(ts);
-  if(sameDay)return 'Hoje '+hm;
-  if(isYesterday)return 'Ontem '+hm;
+  if(sameDay)return t('today')+' '+hm;
+  if(isYesterday)return t('yesterday')+' '+hm;
   return fmtCurto(ts);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -378,8 +442,8 @@ let editingId=null;
 function newRecord(){if(editingId)clearForm();go('novo')}
 function addPARow(sys,dia){
   const div=document.createElement('div');div.className='pa-row';
-  div.innerHTML='<input type="number" inputmode="numeric" placeholder="Sistólica" class="pa-s" value="'+(sys||'')+'">'+
-    '<input type="number" inputmode="numeric" placeholder="Diastólica" class="pa-d" value="'+(dia||'')+'">'+
+  div.innerHTML='<input type="number" inputmode="numeric" placeholder="'+t('sist')+'" class="pa-s" value="'+(sys||'')+'">'+
+    '<input type="number" inputmode="numeric" placeholder="'+t('diast')+'" class="pa-d" value="'+(dia||'')+'">'+
     '<button type="button" class="x" onclick="this.parentNode.remove()">×</button>';
   document.getElementById('paList').appendChild(div);
 }
@@ -397,7 +461,7 @@ function initForm(){
   document.getElementById('fHora').value=pad(now.getHours())+':'+pad(now.getMinutes());
   if(!document.querySelector('.pa-row:not(.fc-row)'))addPARow();
   if(!document.querySelector('.fc-row'))addFCRow();
-  document.getElementById('saveBtn').textContent='Salvar registro';
+  document.getElementById('saveBtn').textContent=t('saveEntry');
 }
 function clearForm(){
   document.getElementById('paList').innerHTML='';
@@ -416,21 +480,21 @@ function editEntry(id){
   (e.pa&&e.pa.length?e.pa:[null]).forEach(m=>addPARow(m&&m.s,m&&m.d));
   const fcs=fcArr(e);(fcs.length?fcs:[null]).forEach(v=>addFCRow(v));
   if(e.sonoMin){document.getElementById('fSonoH').value=Math.floor(e.sonoMin/60);document.getElementById('fSonoM').value=e.sonoMin%60}
-  if(e.sonoQ)document.getElementById('fSonoQ').value=e.sonoQ;
+  if(e.sonoQ)document.getElementById('fSonoQ').value=canon('sonoQ',e.sonoQ);
   if(e.peso)document.getElementById('fPeso').value=e.peso;
   if(e.glicose)document.getElementById('fGlic').value=e.glicose;
   if(e.ali)document.getElementById('fAli').value=e.ali;
   if(e.exe)document.getElementById('fExe').value=e.exe;
   if(e.sup)document.getElementById('fSup').value=e.sup;
   if(e.obs)document.getElementById('fObs').value=e.obs;
-  if(e.mental){const b=document.querySelector('.mood[data-v="'+e.mental+'"]');if(b){b.classList.add('sel');selMood=e.mental}}
-  document.getElementById('saveBtn').textContent='Salvar alterações';
+  if(e.mental){const mv=canon('mental',e.mental);const b=document.querySelector('.mood[data-v="'+mv+'"]');if(b){b.classList.add('sel');selMood=mv}}
+  document.getElementById('saveBtn').textContent=t('saveChanges');
   go('novo');window.scrollTo(0,0);
 }
 function saveEntry(){
   const d=document.getElementById('fData').value;
   const h=document.getElementById('fHora').value||'12:00';
-  if(!d){alert('Informe a data.');return}
+  if(!d){alert(t('enterDate'));return}
   const ts=new Date(d+'T'+h).getTime();
   const pa=[];
   document.querySelectorAll('.pa-row:not(.fc-row)').forEach(r=>{
@@ -461,7 +525,7 @@ function saveEntry(){
     obs:document.getElementById('fObs').value.trim()||null
   };
   if(!e.pa.length&&!e.fc.length&&!e.sonoMin&&!e.peso&&!e.glicose&&!e.ali&&!e.exe&&!e.sup&&!e.mental&&!e.obs){
-    alert('Preencha pelo menos um campo.');return;
+    alert(t('fillOne'));return;
   }
   let arr=load();
   if(editingId)arr=arr.filter(x=>x.id!==editingId);
@@ -470,7 +534,7 @@ function saveEntry(){
   go('hoje');
 }
 function delEntry(id){
-  if(!confirm('Excluir este registro?'))return;
+  if(!confirm(t('delQ')))return;
   persist(load().filter(e=>e.id!==id));
   renderHist();renderHome();
 }
@@ -502,7 +566,7 @@ function renderHome(){
   else{document.getElementById('lastFC').textContent='—';document.getElementById('lastFCw').textContent=''}
   makeTappable('cardFC',lf);
   const ls=lastWith(arr,e=>e.sonoMin);
-  if(ls){document.getElementById('lastSono').textContent=minToHM(ls.sonoMin);document.getElementById('lastSonow').textContent=(ls.sonoQ?ls.sonoQ+' · ':'')+relDate(ls.ts)}
+  if(ls){document.getElementById('lastSono').textContent=minToHM(ls.sonoMin);document.getElementById('lastSonow').textContent=(ls.sonoQ?tv('sonoQ',ls.sonoQ)+' · ':'')+relDate(ls.ts)}
   else{document.getElementById('lastSono').textContent='—';document.getElementById('lastSonow').textContent=''}
   makeTappable('cardSono',ls);
   const le=lastWith(arr,e=>e.exe);
@@ -525,16 +589,17 @@ function renderHome(){
     makeTappable('cardGlic',lg);
   }
   const la=lastWith(arr,e=>e.ali);
-  document.getElementById('lastAli').innerHTML=la?esc(la.ali)+' <span style="color:var(--sub);font-size:12px">('+relDate(la.ts)+')</span>':'<span class="empty">Nenhum registro ainda.</span>';
+  document.getElementById('lastAli').innerHTML=la?esc(la.ali)+' <span style="color:var(--sub);font-size:12px">('+relDate(la.ts)+')</span>':'<span class="empty">'+t('noEntry')+'</span>';
   const staleEl=document.getElementById('aliStale');
   if(la&&(Date.now()-la.ts)>24*3600*1000){
-    staleEl.innerHTML='<div class="stale-note">⏰ Nenhum registro de alimentação nas últimas 24h.</div>';
+    staleEl.innerHTML='<div class="stale-note">'+t('stale')+'</div>';
   }else{
     staleEl.innerHTML='';
   }
   makeTappable('cardAli',la);
   renderSpark(arr);
   renderInsights(arr);
+  renderQuickSubs(arr);
 }
 function renderSpark(arr){
   const pts=[];
@@ -573,10 +638,10 @@ function trendLine(cur,prev,min,label,unit,emoji,higherIsBetter){
   const fmt=v=>unit==='min'?minToHM(Math.round(v)):(unit==='kg'?v.toFixed(1):Math.round(v));
   const dr=fmt(Math.abs(d));
   const dirUp=d>0;
-  const verbo=dirUp?'subiu':'caiu';
+  const verbo=dirUp?t('up'):t('down');
   const curTxt=fmt(avg(cur));
   const prevTxt=fmt(avg(prev));
-  return emoji+' '+label+' dos últimos 7 dias '+verbo+' <b>'+dr+(unit!=='min'?' '+unit:'')+'</b> em relação à semana anterior ('+curTxt+' vs '+prevTxt+').';
+  return TXT.trend[li()].replace('{e}',emoji).replace('{l}',label).replace('{v}',verbo).replace('{d}',dr+(unit!=='min'?' '+unit:'')).replace('{c}',curTxt).replace('{p}',prevTxt);
 }
 function renderInsights(arr){
   const out=[];const now=Date.now(),W=7*864e5;
@@ -585,24 +650,24 @@ function renderInsights(arr){
   /* pressão: sistólica e diastólica */
   const sys=es=>es.flatMap(e=>(e.pa||[]).map(m=>m.s));
   const dia=es=>es.flatMap(e=>(e.pa||[]).map(m=>m.d));
-  let t=trendLine(sys(cur),sys(prev),3,'A média da sistólica','mmHg','🩺');
-  if(t)out.push(t);
-  t=trendLine(dia(cur),dia(prev),3,'A média da diastólica','mmHg','🩺');
-  if(t)out.push(t);
+  let tl=trendLine(sys(cur),sys(prev),3,t('tr_sys'),'mmHg','🩺');
+  if(tl)out.push(tl);
+  tl=trendLine(dia(cur),dia(prev),3,t('tr_dia'),'mmHg','🩺');
+  if(tl)out.push(tl);
 
   /* frequência cardíaca */
   const fcOf=es=>es.flatMap(fcArr);
-  t=trendLine(fcOf(cur),fcOf(prev),3,'A frequência cardíaca média','bpm','❤️');
-  if(t)out.push(t);
+  tl=trendLine(fcOf(cur),fcOf(prev),3,t('tr_fc'),'bpm','❤️');
+  if(tl)out.push(tl);
 
   /* sono */
   const so=es=>es.filter(e=>e.sonoMin).map(e=>e.sonoMin);
   const cs=so(cur),ps=so(prev);
   if(cs.length>=3){
     const m=Math.round(avg(cs));
-    if(m<360)out.push('😴 Sua média de sono nos últimos 7 dias está em <b>'+minToHM(m)+'</b> — abaixo do recomendado.');
+    if(m<360)out.push(t('sleepLow',minToHM(m)));
     else{
-      const st=trendLine(cs,ps,3,'A média de sono','min','😴');
+      const st=trendLine(cs,ps,3,t('tr_sono'),'min','😴');
       if(st)out.push(st);
     }
   }
@@ -610,8 +675,8 @@ function renderInsights(arr){
   /* consistência de treino */
   const tc=cur.filter(e=>e.exe).length, tp=prev.filter(e=>e.exe).length;
   if(cur.length>=3||prev.length>=3){
-    if(tc===0&&tp>=2)out.push('🏋️ Nenhum treino registrado nos últimos 7 dias (vs '+tp+' na semana anterior).');
-    else if(tp>=1&&Math.abs(tc-tp)>=2)out.push('🏋️ Você treinou <b>'+tc+'x</b> nos últimos 7 dias, contra '+tp+'x na semana anterior.');
+    if(tc===0&&tp>=2)out.push(t('noWorkout',tp));
+    else if(tp>=1&&Math.abs(tc-tp)>=2)out.push(t('workedX',tc,tp));
   }
 
   /* correlação sono × pressão (últimos 30 dias) */
@@ -622,64 +687,76 @@ function renderInsights(arr){
     const avgLow=avg(low.flatMap(e=>e.pa.map(m=>m.s)));
     const avgOk=avg(ok.flatMap(e=>e.pa.map(m=>m.s)));
     const diff=Math.round(avgLow-avgOk);
-    if(diff>=4)out.push('🔎 Nos dias com menos de 6h de sono (últimos 30 dias), sua sistólica média foi <b>'+diff+' mmHg maior</b> do que nos dias com sono adequado ('+Math.round(avgLow)+' vs '+Math.round(avgOk)+').');
+    if(diff>=4)out.push(t('sleepBP',diff,Math.round(avgLow),Math.round(avgOk)));
   }
 
   /* peso e glicose — apenas relata a tendência, sem julgar direção */
   const pesoOf=es=>es.filter(e=>e.peso).map(e=>e.peso);
-  t=trendLine(pesoOf(cur),pesoOf(prev),3,'O peso médio','kg','⚖️');
-  if(t)out.push(t);
+  tl=trendLine(pesoOf(cur),pesoOf(prev),3,t('tr_peso'),'kg','⚖️');
+  if(tl)out.push(tl);
   const glicOf=es=>es.filter(e=>e.glicose).map(e=>e.glicose);
-  t=trendLine(glicOf(cur),glicOf(prev),3,'A glicose média','mg/dL','🩸');
-  if(t)out.push(t);
+  tl=trendLine(glicOf(cur),glicOf(prev),3,t('tr_glic'),'mg/dL','🩸');
+  if(tl)out.push(tl);
 
-  document.getElementById('insights').innerHTML=out.length?out.map(t=>'<div class="insight">'+t+'</div>').join(''):'';
+  document.getElementById('insights').innerHTML=out.length?out.map(x=>'<div class="insight">'+x+'</div>').join(''):'';
 }
 
 /* ---------- resumo mensal automático (Fase 4) ---------- */
 function monthSummaryText(arr){
   const now=new Date();
   const m0=new Date(now.getFullYear(),now.getMonth(),1).getTime();
-  const nomeMes=MESES[now.getMonth()];
+  const nomeMes=MES()[now.getMonth()];
   const ps=periodStats(arr,m0,Date.now()+1);
   if(ps.regs<3)return null;
-  const partes=[];
-  partes.push('Em '+nomeMes+', você fez <b>'+ps.regs+' registro'+(ps.regs>1?'s':'')+'</b>');
-  if(ps.sys.length)partes.push('pressão média de <b>'+Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' mmHg</b>');
-  if(ps.fc.length)partes.push('FC média de <b>'+Math.round(avg(ps.fc))+' bpm</b>');
-  if(ps.sono.length)partes.push('dormindo em média <b>'+minToHM(Math.round(avg(ps.sono)))+'</b> por noite');
-  if(ps.peso.length)partes.push('peso médio de <b>'+avg(ps.peso).toFixed(1)+' kg</b>');
-  if(ps.glic.length)partes.push('glicose média de <b>'+Math.round(avg(ps.glic))+' mg/dL</b>');
-  partes.push('com <b>'+ps.treinos+' treino'+(ps.treinos!==1?'s':'')+'</b> registrado'+(ps.treinos!==1?'s':''));
-  if(partes.length<=1)return null;
-  const corpo=partes.slice(1).join(', ');
-  return '📅 '+partes[0]+', '+corpo+'.';
+  const pa=ps.sys.length?Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' mmHg':null;
+  const fc=ps.fc.length?Math.round(avg(ps.fc))+' bpm':null;
+  const so=ps.sono.length?minToHM(Math.round(avg(ps.sono))):null;
+  const pe=ps.peso.length?avg(ps.peso).toFixed(1)+' kg':null;
+  const gl=ps.glic.length?Math.round(avg(ps.glic))+' mg/dL':null;
+  const p=[];
+  if(LANG==='ja'){
+    if(pa)p.push('平均血圧は<b>'+pa+'</b>');if(fc)p.push('平均心拍数は<b>'+fc+'</b>');
+    if(so)p.push('一晩あたりの平均睡眠時間は<b>'+so+'</b>');if(pe)p.push('平均体重は<b>'+pe+'</b>');
+    if(gl)p.push('平均血糖値は<b>'+gl+'</b>');p.push('運動は<b>'+ps.treinos+'回</b>記録しました');
+    return '📅 '+nomeMes+'は<b>'+ps.regs+'件</b>の記録があり、'+p.join('、')+'。';
+  }
+  if(LANG==='en'){
+    if(pa)p.push('an average blood pressure of <b>'+pa+'</b>');if(fc)p.push('an average heart rate of <b>'+fc+'</b>');
+    if(so)p.push('averaging <b>'+so+'</b> of sleep per night');if(pe)p.push('an average weight of <b>'+pe+'</b>');
+    if(gl)p.push('an average glucose of <b>'+gl+'</b>');p.push('and <b>'+ps.treinos+' workout'+(ps.treinos!==1?'s':'')+'</b> logged');
+    return '📅 In '+nomeMes+', you logged <b>'+ps.regs+' entr'+(ps.regs>1?'ies':'y')+'</b>, with '+p.join(', ')+'.';
+  }
+  if(pa)p.push('pressão média de <b>'+pa+'</b>');if(fc)p.push('FC média de <b>'+fc+'</b>');
+  if(so)p.push('dormindo em média <b>'+so+'</b> por noite');if(pe)p.push('peso médio de <b>'+pe+'</b>');
+  if(gl)p.push('glicose média de <b>'+gl+'</b>');
+  p.push('com <b>'+ps.treinos+' treino'+(ps.treinos!==1?'s':'')+'</b> registrado'+(ps.treinos!==1?'s':''));
+  return '📅 Em '+nomeMes+', você fez <b>'+ps.regs+' registro'+(ps.regs>1?'s':'')+'</b>, '+p.join(', ')+'.';
 }
 
 
 /* ---------- histórico ---------- */
-const CHIPS={pa:['PA','--c-pa'],fc:['FC','--c-fc'],sono:['Sono','--c-sono'],peso:['Peso','--c-peso'],glic:['Glicose','--c-glic'],ali:['Alimentação','--c-ali'],exe:['Treino','--c-exe'],sup:['Supl.','--c-sup'],men:['Mental','--c-men']};
-function chip(k){const c=CHIPS[k];return '<span class="chip" style="background:var('+c[1]+')">'+c[0]+'</span>'}
+const CHIPS={pa:[['PA','BP','血圧'],'--c-pa'],fc:[['FC','HR','心拍数'],'--c-fc'],sono:[['Sono','Sleep','睡眠'],'--c-sono'],peso:[['Peso','Weight','体重'],'--c-peso'],glic:[['Glicose','Glucose','血糖値'],'--c-glic'],ali:[['Alimentação','Meals','食事'],'--c-ali'],exe:[['Treino','Workout','運動'],'--c-exe'],sup:[['Supl.','Suppl.','サプリ'],'--c-sup'],men:[['Mental','Mood','気分'],'--c-men']};
+function chip(k){const c=CHIPS[k];return '<span class="chip" style="background:var('+c[1]+')">'+c[0][li()]+'</span>'}
 function entryHTML(e){
   let b='';
   if(e.pa&&e.pa.length)b+=chip('pa')+e.pa.map(m=>m.s+'/'+m.d).join(' · ')+' mmHg\n';
   if(fcArr(e).length)b+=chip('fc')+fcArr(e).join(' · ')+' bpm\n';
-  if(e.sonoMin)b+=chip('sono')+minToHM(e.sonoMin)+(e.sonoQ?' ('+e.sonoQ+')':'')+'\n';
+  if(e.sonoMin)b+=chip('sono')+minToHM(e.sonoMin)+(e.sonoQ?' ('+esc(tv('sonoQ',e.sonoQ))+')':'')+'\n';
   if(e.peso)b+=chip('peso')+e.peso+' kg\n';
   if(e.glicose)b+=chip('glic')+e.glicose+' mg/dL\n';
   if(e.ali)b+=chip('ali')+esc(e.ali)+'\n';
   if(e.exe)b+=chip('exe')+esc(e.exe)+'\n';
   if(e.sup)b+=chip('sup')+esc(e.sup)+'\n';
-  if(e.mental)b+=chip('men')+esc(e.mental)+'\n';
+  if(e.mental)b+=chip('men')+esc(tv('mental',e.mental))+'\n';
   if(e.obs)b+='📝 '+esc(e.obs)+'\n';
   return '<div class="entry"><div class="et"><span>'+fmtHora(e.ts)+'</span>'+
-    '<span><button class="btn-mini" onclick="editEntry(\''+e.id+'\')">editar</button> '+
-    '<button class="btn-mini btn-danger" onclick="delEntry(\''+e.id+'\')">excluir</button></span></div>'+
+    '<span><button class="btn-mini" onclick="editEntry(\''+e.id+'\')">'+t('edit')+'</button> '+
+    '<button class="btn-mini btn-danger" onclick="delEntry(\''+e.id+'\')">'+t('del')+'</button></span></div>'+
     '<div class="eb">'+b.trim()+'</div></div>';
 }
 function renderHist(){
   const arr=load();const root=document.getElementById('histRoot');
-  if(!arr.length){root.innerHTML='<div class="card empty">Nenhum registro ainda. Toque em ＋ Novo para começar.</div>';return}
+  if(!arr.length){root.innerHTML='<div class="card empty">'+t('histEmpty')+'</div>';return}
   const tree={};
   arr.forEach(e=>{
     const d=new Date(e.ts),y=d.getFullYear(),m=d.getMonth(),dia=pad(d.getDate());
@@ -691,7 +768,7 @@ function renderHist(){
     html+='<details '+(yi===0?'open':'')+'><summary>'+y+'<span class="n">'+yc+' registros</span></summary>';
     Object.keys(tree[y]).sort((a,b)=>b-a).forEach((m,mi)=>{
       let mc=0;Object.values(tree[y][m]).forEach(d=>mc+=d.length);
-      html+='<details class="month" '+(yi===0&&mi===0?'open':'')+'><summary>'+MESES[m]+'<span class="n">'+mc+'</span></summary>';
+      html+='<details class="month" '+(yi===0&&mi===0?'open':'')+'><summary>'+MES()[m]+'<span class="n">'+mc+'</span></summary>';
       Object.keys(tree[y][m]).sort((a,b)=>b-a).forEach(dia=>{
         const list=tree[y][m][dia].sort((a,b)=>b.ts-a.ts);
         const dt=new Date(list[0].ts);
@@ -843,7 +920,7 @@ function chartCard(title,inner,legend,xl,xr,chartId){
     '<svg class="chart"'+(chartId?' id="'+chartId+'"':'')+' viewBox="0 0 320 158" preserveAspectRatio="none">'+inner+
     '<text x="34" y="154" font-size="10" fill="var(--sub)">'+xl+'</text>'+
     '<text x="314" y="154" font-size="10" fill="var(--sub)" text-anchor="end">'+xr+'</text></svg>'+
-    (legend||'')+(chartId?'<div class="chart-hint">👆 toque e arraste para ver os valores</div>':'')+'</div>';
+    (legend||'')+(chartId?'<div class="chart-hint">'+t('chartHint')+'</div>':'')+'</div>';
 }
 function periodStats(arr,fromTs,toTs){
   const s={sys:[],dia:[],fc:[],sono:[],peso:[],glic:[],treinos:0,regs:0};
@@ -878,14 +955,14 @@ function compCell(cur,prev,fmt,invert){
 function compTable(title,cur,prev,labCur,labPrev){
   const mAvg=a=>a.length?avg(a):null;
   const rows=[
-    ['Sistólica média',mAvg(cur.sys),mAvg(prev.sys),null,false],
-    ['Diastólica média',mAvg(cur.dia),mAvg(prev.dia),null,false],
-    ['FC média',mAvg(cur.fc),mAvg(prev.fc),null,false],
-    ['Sono médio',mAvg(cur.sono),mAvg(prev.sono),v=>minToHM(Math.round(v)),true],
-    ['Peso médio',mAvg(cur.peso),mAvg(prev.peso),v=>v.toFixed(1)+' kg','neutral'],
-    ['Glicose média',mAvg(cur.glic),mAvg(prev.glic),v=>Math.round(v)+' mg/dL',false],
-    ['Treinos',cur.treinos,prev.treinos,null,true],
-    ['Registros',cur.regs,prev.regs,null,true]
+    [t('c_sys'),mAvg(cur.sys),mAvg(prev.sys),null,false],
+    [t('c_dia'),mAvg(cur.dia),mAvg(prev.dia),null,false],
+    [t('c_fc'),mAvg(cur.fc),mAvg(prev.fc),null,false],
+    [t('c_sono'),mAvg(cur.sono),mAvg(prev.sono),v=>minToHM(Math.round(v)),true],
+    [t('c_peso'),mAvg(cur.peso),mAvg(prev.peso),v=>v.toFixed(1)+' kg','neutral'],
+    [t('c_glic'),mAvg(cur.glic),mAvg(prev.glic),v=>Math.round(v)+' mg/dL',false],
+    [t('c_treinos'),cur.treinos,prev.treinos,null,true],
+    [t('c_regs'),cur.regs,prev.regs,null,true]
   ];
   return '<div class="card"><h2>'+title+'</h2><table class="comp">'+
     '<tr><th></th><th>'+labCur+'</th><th>'+labPrev+'</th><th>Δ</th></tr>'+
@@ -894,7 +971,7 @@ function compTable(title,cur,prev,labCur,labPrev){
 }
 function renderAnal(){
   const arr=load();const box=document.getElementById('analBody');
-  if(!arr.length){box.innerHTML='<div class="card empty">Sem dados ainda. Registre alguns dias e volte aqui.</div>';window.__analWireLater=[];return}
+  if(!arr.length){box.innerHTML='<div class="card empty">'+t('analEmpty')+'</div>';window.__analWireLater=[];return}
   let html='';
   const resumo=monthSummaryText(arr);
   if(resumo)html+='<div class="insight">'+resumo+'</div>';
@@ -903,7 +980,7 @@ function renderAnal(){
   const fromTs=toTs-PER*864e5;
   const daily=collectDaily(arr,fromTs,toTs);
   if(!daily.length){
-    html+='<div class="card empty">Nenhum registro nos últimos '+PER+' dias.</div>';
+    html+='<div class="card empty">'+t('noEntriesDays',PER)+'</div>';
     window.__analWireLater=[];
   }else{
     const xl=daily[0].k.slice(8)+'/'+daily[0].k.slice(5,7);
@@ -913,12 +990,12 @@ function renderAnal(){
     const ps=periodStats(arr,fromTs,toTs);
     const card=(lab,val,color)=>'<div class="stat"><div class="lab"><span class="dot" style="background:'+color+'"></span>'+lab+'</div><div class="val" style="font-size:20px">'+val+'</div></div>';
     html+='<div class="avg-grid">'+
-      card('Pressão média',ps.sys.length?Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' <small>mmHg</small>':'—','var(--c-pa)')+
-      card('FC média',ps.fc.length?Math.round(avg(ps.fc))+' <small>bpm</small>':'—','var(--c-fc)')+
-      card('Sono médio',ps.sono.length?minToHM(Math.round(avg(ps.sono))):'—','var(--c-sono)')+
-      card('Treinos',ps.treinos+' <small>no período</small>','var(--c-exe)')+
-      (ps.peso.length?card('Peso médio',avg(ps.peso).toFixed(1)+' <small>kg</small>','var(--c-peso)'):'')+
-      (ps.glic.length?card('Glicose média',Math.round(avg(ps.glic))+' <small>mg/dL</small>','var(--c-glic)'):'')+
+      card(t('a_pa'),ps.sys.length?Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' <small>mmHg</small>':'—','var(--c-pa)')+
+      card(t('c_fc'),ps.fc.length?Math.round(avg(ps.fc))+' <small>bpm</small>':'—','var(--c-fc)')+
+      card(t('c_sono'),ps.sono.length?minToHM(Math.round(avg(ps.sono))):'—','var(--c-sono)')+
+      card(t('c_treinos'),ps.treinos+' <small>'+t('inPeriod')+'</small>','var(--c-exe)')+
+      (ps.peso.length?card(t('c_peso'),avg(ps.peso).toFixed(1)+' <small>kg</small>','var(--c-peso)'):'')+
+      (ps.glic.length?card(t('c_glic'),Math.round(avg(ps.glic))+' <small>mg/dL</small>','var(--c-glic)'):'')+
       '</div>';
     /* gráficos: médias diárias */
     const sysP=daily.map(x=>mAvg(x.d.sys)),diaP=daily.map(x=>mAvg(x.d.dia));
@@ -934,36 +1011,36 @@ function renderAnal(){
     const cGlic=getComputedStyle(document.documentElement).getPropertyValue('--c-glic').trim();
     const wireLater=[];
     if(sysP.some(v=>v!=null)){
-      html+=chartCard('Pressão arterial (média diária)',lineChart([{color:cPA,pts:sysP},{color:cSO,pts:diaP}],null,'chPA',dayLabels),
-        '<div class="legend"><span><i style="background:var(--c-pa)"></i>Sistólica</span><span><i style="background:var(--c-sono)"></i>Diastólica</span></div>',xl,xr,'chPA');
+      html+=chartCard(t('ch_pa'),lineChart([{color:cPA,pts:sysP},{color:cSO,pts:diaP}],null,'chPA',dayLabels),
+        '<div class="legend"><span><i style="background:var(--c-pa)"></i>'+t('sist')+'</span><span><i style="background:var(--c-sono)"></i>'+t('diast')+'</span></div>',xl,xr,'chPA');
       wireLater.push('chPA');
     }
     if(fcP.some(v=>v!=null)){
-      html+=chartCard('Frequência cardíaca (média diária)',lineChart([{color:cFC,pts:fcP}],null,'chFC',dayLabels),'',xl,xr,'chFC');
+      html+=chartCard(t('ch_fc'),lineChart([{color:cFC,pts:fcP}],null,'chFC',dayLabels),'',xl,xr,'chFC');
       wireLater.push('chFC');
     }
     if(soP.some(v=>v!=null)){
-      html+=chartCard('Sono por dia',barChart(soP,cSO,v=>Math.round(v/60)+'h','chSono',dayLabels),'',xl,xr,'chSono');
+      html+=chartCard(t('ch_sono'),barChart(soP,cSO,v=>Math.round(v/60)+'h','chSono',dayLabels),'',xl,xr,'chSono');
       wireLater.push('chSono');
     }
     if(pesoP.some(v=>v!=null)){
-      html+=chartCard('Peso (média diária)',lineChart([{color:cPeso,pts:pesoP}],v=>v.toFixed(1),'chPeso',dayLabels),'',xl,xr,'chPeso');
+      html+=chartCard(t('ch_peso'),lineChart([{color:cPeso,pts:pesoP}],v=>v.toFixed(1),'chPeso',dayLabels),'',xl,xr,'chPeso');
       wireLater.push('chPeso');
     }
     if(glicP.some(v=>v!=null)){
-      html+=chartCard('Glicose (média diária)',lineChart([{color:cGlic,pts:glicP}],null,'chGlic',dayLabels),'',xl,xr,'chGlic');
+      html+=chartCard(t('ch_glic'),lineChart([{color:cGlic,pts:glicP}],null,'chGlic',dayLabels),'',xl,xr,'chGlic');
       wireLater.push('chGlic');
     }
     window.__analWireLater=wireLater;
   }
   /* comparações */
   const W=7*864e5;
-  html+=compTable('Semana atual × anterior',
-    periodStats(arr,toTs-W,toTs),periodStats(arr,toTs-2*W,toTs-W),'7d','7d ant.');
+  html+=compTable(t('wk'),
+    periodStats(arr,toTs-W,toTs),periodStats(arr,toTs-2*W,toTs-W),t('wkCur'),t('wkPrev'));
   const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
   const mPrev=new Date(m0);mPrev.setMonth(mPrev.getMonth()-1);
-  html+=compTable('Mês atual × anterior ('+MESES[new Date().getMonth()]+' × '+MESES[mPrev.getMonth()]+')',
-    periodStats(arr,m0.getTime(),toTs),periodStats(arr,mPrev.getTime(),m0.getTime()),'Atual','Anterior');
+  html+=compTable(t('mo',MES()[new Date().getMonth()],MES()[mPrev.getMonth()]),
+    periodStats(arr,m0.getTime(),toTs),periodStats(arr,mPrev.getTime(),m0.getTime()),t('moCur'),t('moPrev'));
   box.innerHTML=html;
   (window.__analWireLater||[]).forEach(wireChart);
 }
@@ -972,28 +1049,32 @@ function renderAnal(){
 function openReport(){
  try{
   const arr=load();
-  if(!arr.length){alert('Ainda não há registros para gerar o relatório.');return}
+  if(!arr.length){alert(t('r_noData'));return}
   const now=new Date();
   const toTs=now.getTime()+1;
   const fromTs=toTs-PER*864e5;
   const inPeriod=arr.filter(e=>e.ts>=fromTs&&e.ts<toTs).sort((a,b)=>a.ts-b.ts);
-  if(!inPeriod.length){alert('Nenhum registro no período selecionado ('+PER+' dias). Troque o período em Análises antes de gerar.');return}
+  if(!inPeriod.length){alert(t('r_noPeriod',PER));return}
   const ps=periodStats(arr,fromTs,toTs);
   const fmtDC=ts=>{const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
-  const avgBox=(pt,jp,val)=>'<div class="rp-avg-box"><div class="l">'+pt+'<small>'+jp+'</small></div><div class="v">'+val+'</div></div>';
+  /* rótulo no idioma escolhido + japonês embaixo (para médico no Japão); em japonês, só japonês */
+  const RL=k=>t(k)+(LANG==='ja'?'':'<small>'+tjp(k)+'</small>');
+  const RS=k=>t(k)+(LANG==='ja'?'':' <small>'+tjp(k)+'</small>');
+  const RJ=k=>t(k)+(LANG==='ja'?'':' / '+tjp(k));
+  const avgBox=(k,val)=>'<div class="rp-avg-box"><div class="l">'+RL(k)+'</div><div class="v">'+val+'</div></div>';
 
   let html='';
-  html+='<div class="rp-h1">Relatório de Saúde <small>健康レポート — Saúde 365</small></div>';
-  html+='<div class="rp-meta">Período / 期間: '+fmtDC(fromTs)+' – '+fmtDC(toTs-1)+' ('+PER+' dias / '+PER+'日間)<br>Gerado em / 作成日: '+fmtDC(Date.now())+'</div>';
+  html+='<div class="rp-h1">'+t('r_title')+' <small>'+(LANG==='ja'?'':tjp('r_title')+' — ')+t('brand')+'</small></div>';
+  html+='<div class="rp-meta">'+RJ('r_period')+': '+fmtDC(fromTs)+' – '+fmtDC(toTs-1)+' ('+t('r_days',PER)+(LANG==='ja'?'':' / '+PER+'日間')+')<br>'+RJ('r_gen')+': '+fmtDC(Date.now())+'</div>';
 
-  html+='<div class="rp-section-title">Médias do período <small>期間の平均値</small></div>';
+  html+='<div class="rp-section-title">'+RS('r_avg')+'</div>';
   html+='<div class="rp-avg-grid">';
-  html+=avgBox('Pressão arterial','血圧', ps.sys.length?Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' mmHg':'—');
-  html+=avgBox('Freq. cardíaca','心拍数', ps.fc.length?Math.round(avg(ps.fc))+' bpm':'—');
-  html+=avgBox('Sono','睡眠', ps.sono.length?minToHM(Math.round(avg(ps.sono))):'—');
-  html+=avgBox('Peso','体重', ps.peso.length?avg(ps.peso).toFixed(1)+' kg':'—');
-  html+=avgBox('Glicose','血糖値', ps.glic.length?Math.round(avg(ps.glic))+' mg/dL':'—');
-  html+=avgBox('Treinos','運動回数', ps.treinos+'');
+  html+=avgBox('r_pa', ps.sys.length?Math.round(avg(ps.sys))+'/'+Math.round(avg(ps.dia))+' mmHg':'—');
+  html+=avgBox('r_fc', ps.fc.length?Math.round(avg(ps.fc))+' bpm':'—');
+  html+=avgBox('r_sono', ps.sono.length?minToHM(Math.round(avg(ps.sono))):'—');
+  html+=avgBox('r_peso', ps.peso.length?avg(ps.peso).toFixed(1)+' kg':'—');
+  html+=avgBox('r_glic', ps.glic.length?Math.round(avg(ps.glic))+' mg/dL':'—');
+  html+=avgBox('r_treinos', ps.treinos+'');
   html+='</div>';
 
   const daily=collectDaily(arr,fromTs,toTs);
@@ -1003,24 +1084,18 @@ function openReport(){
     if(sysP.some(v=>v!=null)){
       const xl=daily[0].k.slice(8)+'/'+daily[0].k.slice(5,7);
       const xr=daily[daily.length-1].k.slice(8)+'/'+daily[daily.length-1].k.slice(5,7);
-      html+='<div class="rp-section-title">Pressão arterial — evolução <small>血圧の推移</small></div>';
+      html+='<div class="rp-section-title">'+RS('r_trend')+'</div>';
       html+='<svg viewBox="0 0 320 158" style="width:100%;height:150px" preserveAspectRatio="none">'+
         lineChart([{color:'#C24941',pts:sysP},{color:'#5560A4',pts:diaP}])+
         '<text x="34" y="154" font-size="10" fill="#666">'+xl+'</text>'+
         '<text x="314" y="154" font-size="10" fill="#666" text-anchor="end">'+xr+'</text></svg>';
-      html+='<div style="font-size:11px;color:#666">■ Sistólica / 収縮期&nbsp;&nbsp;&nbsp;■ Diastólica / 拡張期</div>';
+      html+='<div style="font-size:11px;color:#666">■ '+RJ('sist')+'&nbsp;&nbsp;&nbsp;■ '+RJ('diast')+'</div>';
     }
   }
 
-  html+='<div class="rp-section-title">Registros detalhados <small>詳細記録</small></div>';
+  html+='<div class="rp-section-title">'+RS('r_det')+'</div>';
   html+='<table class="rp-table"><thead><tr>'+
-    '<th>Data<small>日付</small></th>'+
-    '<th>PA<small>血圧</small></th>'+
-    '<th>FC<small>心拍数</small></th>'+
-    '<th>Sono<small>睡眠</small></th>'+
-    '<th>Peso<small>体重</small></th>'+
-    '<th>Glicose<small>血糖値</small></th>'+
-    '<th>Treino<small>運動</small></th>'+
+    ['r_date','r_bp','r_hr','r_sono','r_peso','r_glic','r_wo'].map(k=>'<th>'+RL(k)+'</th>').join('')+
     '</tr></thead><tbody>';
   inPeriod.forEach(e=>{
     const d=new Date(e.ts);
@@ -1035,18 +1110,18 @@ function openReport(){
   });
   html+='</tbody></table>';
 
-  html+='<div style="font-size:10px;color:#888;margin-top:14px">Relatório gerado automaticamente com base em registros feitos pelo próprio paciente, sem validação clínica.<br>本レポートは患者自身の記録に基づき自動生成されたものであり、医学的な検証は行われていません。</div>';
+  html+='<div style="font-size:10px;color:#888;margin-top:14px">'+t('r_disc')+(LANG==='ja'?'':'<br>'+tjp('r_disc'))+'</div>';
 
   document.getElementById('printReport').innerHTML=html;
   go('relatorio');
  }catch(err){
-  alert('Não foi possível gerar o relatório. Erro técnico: '+(err&&err.message?err.message:err));
+  alert(t('r_err')+(err&&err.message?err.message:err));
  }
 }
 function doSearch(){
   const q=document.getElementById('q').value.trim().toLowerCase();
   const box=document.getElementById('results');
-  if(!q){box.innerHTML='<div class="empty">Digite uma palavra para pesquisar.</div>';return}
+  if(!q){box.innerHTML='<div class="empty">'+t('searchHint')+'</div>';return}
   const arr=load();
   const hits=arr.filter(e=>{
     const numTxt=[
@@ -1056,12 +1131,12 @@ function doSearch(){
       e.glicose!=null?String(e.glicose):null,
       e.sonoMin!=null?minToHM(e.sonoMin):null
     ].filter(Boolean).join(' ');
-    const txt=[e.ali,e.exe,e.sup,e.mental,e.obs,e.sonoQ,numTxt].filter(Boolean).join(' ').toLowerCase();
+    const txt=[e.ali,e.exe,e.sup,e.mental,tv('mental',e.mental),e.obs,e.sonoQ,tv('sonoQ',e.sonoQ),numTxt].filter(Boolean).join(' ').toLowerCase();
     return txt.includes(q);
   }).sort((a,b)=>b.ts-a.ts);
-  if(!hits.length){box.innerHTML='<div class="card empty">Nada encontrado para “'+esc(q)+'”.</div>';return}
+  if(!hits.length){box.innerHTML='<div class="card empty">'+t('notFound',esc(q))+'</div>';return}
   const rx=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
-  box.innerHTML='<div class="card"><h2>'+hits.length+' resultado'+(hits.length>1?'s':'')+'</h2>'+
+  box.innerHTML='<div class="card"><h2>'+(hits.length>1?t('results',hits.length):t('result1'))+'</h2>'+
     hits.map(e=>{
       const d=new Date(e.ts);
       let h=entryHTML(e).replace(rx,'<mark class="result-hl">$1</mark>');
@@ -1070,10 +1145,150 @@ function doSearch(){
     }).join('')+'</div>';
 }
 
+
+/* ---------- registro rápido: Treinei / Pressão / Dormi ----------
+   Cada botão salva um registro normal (mesmo formato do formulário completo),
+   só com o campo daquele botão. Histórico, análises e backup continuam iguais. */
+const TREINOS={ /* nomes e texto inicial em pt / en / ja; depois o app copia o último treino do mesmo tipo */
+  empurrar:{nome:['Empurrar','Push','プッシュ'],txt:['Empurrar — peitoral 65 kg 4×15, paralelas 65 kg 3×15, ombro 35 kg 3×10, esteira 15 min (6 km/h)','Push — chest press 65 kg 4×15, dips 65 kg 3×15, shoulder press 35 kg 3×10, treadmill 15 min (6 km/h)','プッシュ — チェストプレス 65kg 4×15、ディップス 65kg 3×15、ショルダープレス 35kg 3×10、トレッドミル15分（時速6km）']},
+  pernas:{nome:['Pernas','Legs','脚'],txt:['Pernas — leg press 90 kg 3×15, adutor 85 kg 3×15, abdutor 80 kg 3×12, esteira 15 min (6 km/h)','Legs — leg press 90 kg 3×15, adduction 85 kg 3×15, abduction 80 kg 3×12, treadmill 15 min (6 km/h)','脚 — レッグプレス 90kg 3×15、アダクション 85kg 3×15、アブダクション 80kg 3×12、トレッドミル15分（時速6km）']},
+  puxar:{nome:['Puxar','Pull','プル'],txt:['Puxar e abdômen — puxada 50 kg 3×10, bíceps 35 kg 3×10, abdominal declinado 6×20, esteira 15 min (6 km/h)','Pull + abs — lat pulldown 50 kg 3×10, biceps curl 35 kg 3×10, decline sit-ups 6×20, treadmill 15 min (6 km/h)','プル＋腹筋 — ラットプルダウン 50kg 3×10、バイセプスカール 35kg 3×10、デクライン腹筋 6×20、トレッドミル15分（時速6km）']},
+  leve:{nome:['Leve','Light','軽め'],txt:['Leve — esteira em ritmo de conversa e alongamento do corpo todo','Light — easy treadmill and full-body stretching','軽め — ゆっくりトレッドミルと全身ストレッチ']}
+};
+/* treino do plano para o dia/horário (seg empurrar, qua pernas, sex puxar, sáb manhã empurrar / noite pernas, dom manhã puxar / noite leve) */
+function treinoDoDia(d){
+  const w=d.getDay(),tarde=d.getHours()>=14;
+  if(w===1)return 'empurrar';if(w===3)return 'pernas';if(w===5)return 'puxar';
+  if(w===6)return tarde?'pernas':'empurrar';
+  if(w===0)return tarde?'leve':'puxar';
+  return null;
+}
+function ultimoTreino(k){
+  const nomes=TREINOS[k].nome;
+  const e=lastWith(load(),x=>x.exe&&nomes.some(n=>x.exe.indexOf(n)===0));
+  return e?e.exe:TREINOS[k].txt[li()];
+}
+let QS={tipo:null,treino:null,sonoMin:420,sonoQ:null};
+let lastQuickId=null,toastTimer=null;
+function $q(id){return document.getElementById(id)}
+function openQuick(tipo){
+  const arr=load();QS={tipo:tipo,treino:null,sonoMin:420,sonoQ:null};
+  const cancel='<button class="btn-ghost" style="width:100%;margin-top:8px" onclick="closeQuick()">'+t('cancel')+'</button>';
+  let h='';
+  if(tipo==='treino'){
+    const sug=treinoDoDia(new Date());
+    const le=lastWith(arr,e=>e.exe);
+    h+='<h3>'+t('q_treino_h')+'</h3><div class="hint">'+t('q_treino_hint')+'</div><div class="opts">';
+    Object.keys(TREINOS).forEach(k=>{
+      h+='<button type="button" class="opt" data-t="'+k+'" onclick="pickTreino(\''+k+'\')">'+TREINOS[k].nome[li()]+(k===sug?'<small>'+t('q_plan')+'</small>':'')+'</button>';
+    });
+    if(le)h+='<button type="button" class="opt wide" data-t="ultimo" onclick="pickTreino(\'ultimo\')">'+t('q_repeat')+'<small>'+esc(le.exe)+'</small></button>';
+    h+='</div><textarea id="qExe" placeholder="'+esc(t('q_exe_ph'))+'"></textarea>';
+    h+='<div class="q-err" id="qErr"></div><button class="btn-primary" onclick="saveQuick()">'+t('q_saveTreino')+'</button>';
+    $q('sheet').innerHTML=h+cancel;
+    if(sug)pickTreino(sug);
+  }else if(tipo==='pressao'){
+    const lp=lastWith(arr,e=>e.pa&&e.pa.length);const m=lp?lp.pa[lp.pa.length-1]:null;
+    h+='<h3>'+t('q_pa_h')+'</h3><div class="hint">'+t('q_pa_hint')+(m?t('q_last',m.s+'/'+m.d,relDate(lp.ts)):'')+'</div>';
+    h+='<div class="pa-big"><input type="number" inputmode="numeric" id="qS" placeholder="'+(m?m.s:'120')+'" aria-label="'+t('sist')+'"><span>/</span><input type="number" inputmode="numeric" id="qD" placeholder="'+(m?m.d:'80')+'" aria-label="'+t('diast')+'"></div>';
+    h+='<label for="qFC">'+t('q_pulse')+'</label><input type="number" inputmode="numeric" id="qFC" placeholder="bpm">';
+    h+='<div class="q-err" id="qErr"></div><button class="btn-primary" onclick="saveQuick()">'+t('q_savePa')+'</button>';
+    $q('sheet').innerHTML=h+cancel;
+  }else if(tipo==='sono'){
+    const ls=lastWith(arr,e=>e.sonoMin);
+    if(ls)QS.sonoMin=ls.sonoMin;
+    h+='<h3>'+t('q_sono_h')+'</h3><div class="hint">'+(ls?t('q_sono_hint1'):t('q_sono_hint2'))+'</div>';
+    h+='<div class="stepper"><button type="button" onclick="stepSono(-15)" aria-label="−15 min">−</button><div class="big" id="qSonoV"></div><button type="button" onclick="stepSono(15)" aria-label="+15 min">+</button></div>';
+    h+='<div class="hint" style="text-align:center">'+t('q_step')+'</div><div class="opts">';
+    VALS.sonoQ.forEach(r=>{h+='<button type="button" class="opt" data-q="'+r[0]+'" onclick="pickSonoQ(\''+r[0]+'\')">'+r[li()]+'</button>'});
+    h+='</div><div class="q-err" id="qErr"></div><button class="btn-primary" onclick="saveQuick()">'+t('q_saveSono')+'</button>';
+    $q('sheet').innerHTML=h+cancel;
+    stepSono(0);
+  }
+  $q('sheetBg').classList.add('open');
+  if(tipo==='pressao')$q('qS').focus();
+}
+function closeQuick(){$q('sheetBg').classList.remove('open');$q('sheet').innerHTML='';QS.tipo=null}
+function pickTreino(k){
+  QS.treino=k;
+  document.querySelectorAll('#sheet .opt[data-t]').forEach(b=>b.classList.toggle('sel',b.dataset.t===k));
+  if(k==='ultimo'){const le=lastWith(load(),e=>e.exe);$q('qExe').value=le?le.exe:''}
+  else $q('qExe').value=ultimoTreino(k);
+}
+function stepSono(d){
+  QS.sonoMin=Math.max(0,Math.min(16*60,QS.sonoMin+d));
+  $q('qSonoV').textContent=minToHM(QS.sonoMin);
+}
+function pickSonoQ(q){
+  QS.sonoQ=QS.sonoQ===q?null:q;
+  document.querySelectorAll('#sheet .opt[data-q]').forEach(b=>b.classList.toggle('sel',b.dataset.q===QS.sonoQ));
+}
+function saveQuick(){
+  const e={id:Date.now()+''+Math.floor(Math.random()*1000),ts:Date.now(),pa:[],fc:[],sonoMin:null,sonoQ:null,peso:null,glicose:null,ali:null,exe:null,sup:null,mental:null,obs:null};
+  const err=k=>{$q('qErr').textContent=t(k)};
+  let msg='';
+  if(QS.tipo==='treino'){
+    const x=$q('qExe').value.trim();
+    if(!x){err('e_treino');return}
+    e.exe=x;msg=t('ok_treino');
+  }else if(QS.tipo==='pressao'){
+    const sy=parseInt($q('qS').value),di=parseInt($q('qD').value),f=parseInt($q('qFC').value);
+    if(!sy||!di){err('e_pa2');return}
+    if(sy<60||sy>260||di<30||di>160||sy<=di){err('e_pa');return}
+    e.pa=[{s:sy,d:di}];if(f&&f>20&&f<250)e.fc=[f];msg=t('ok_pa',sy+'/'+di);
+  }else if(QS.tipo==='sono'){
+    if(!QS.sonoMin){err('e_sono');return}
+    e.sonoMin=QS.sonoMin;e.sonoQ=QS.sonoQ;msg=t('ok_sono',minToHM(QS.sonoMin));
+  }else return;
+  const arr=load();arr.push(e);arr.sort((a,b)=>a.ts-b.ts);persist(arr);
+  lastQuickId=e.id;
+  closeQuick();renderHome();showToast(msg,true);
+}
+function showToast(x,undo){
+  $q('toastTxt').textContent=x;$q('toastUndo').style.display=undo?'':'none';
+  $q('toast').classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$q('toast').classList.remove('show');lastQuickId=null},6000);
+}
+function undoQuick(){
+  if(!lastQuickId)return;
+  persist(load().filter(e=>e.id!==lastQuickId));lastQuickId=null;
+  renderHome();showToast(t('undone'),false);
+}
+function renderQuickSubs(arr){
+  const lp=lastWith(arr,e=>e.pa&&e.pa.length),ls=lastWith(arr,e=>e.sonoMin),le=lastWith(arr,e=>e.exe);
+  const sug=treinoDoDia(new Date());
+  $q('qSubTreino').textContent=sug?t('sub_today',TREINOS[sug].nome[li()]):(le?relDate(le.ts):'');
+  $q('qSubPressao').textContent=lp?relDate(lp.ts):'';
+  $q('qSubSono').textContent=ls?relDate(ls.ts):'';
+}
+/* aplica o idioma em toda a tela */
+function applyLang(){
+  document.documentElement.lang=LANG==='pt'?'pt-BR':LANG;
+  document.title=t('brand');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+  document.querySelectorAll('.mood b[data-m]').forEach(el=>{el.textContent=VALS.mental[+el.dataset.m][li()]});
+  document.querySelectorAll('#fSonoQ option[data-q]').forEach(el=>{el.textContent=VALS.sonoQ[+el.dataset.q][li()]});
+  document.querySelectorAll('#flags button').forEach(b=>{const on=b.dataset.l===LANG;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $q('flags').setAttribute('aria-label',t('langLabel'));
+  $q('todayLabel').textContent=fmtDia(new Date());
+  $q('saveBtn').textContent=editingId?t('saveChanges'):t('saveEntry');
+  const btn=$q('themeToggleBtn');if(btn)btn.textContent=document.documentElement.getAttribute('data-theme')==='dark'?t('light'):t('dark');
+}
+function setLang(l){
+  if(LANGS.indexOf(l)<0)return;
+  LANG=l;try{localStorage.setItem('saude365_lang',l)}catch(e){}
+  closeQuick();applyLang();renderHome();
+  const act=document.querySelector('.screen.active');
+  if(act){const id=act.id.replace('scr-','');
+    if(id==='hist')renderHist();else if(id==='anal')renderAnal();else if(id==='relatorio')openReport();
+    else if(id==='busca'&&$q('q').value.trim())doSearch();}
+}
+
 /* ---------- backup / restauração ---------- */
 async function exportData(){
   const arr=load();
-  if(!arr.length){alert('Ainda não há registros para salvar.');return}
+  if(!arr.length){alert(t('b_none'));return}
   const d=new Date();
   const nome='saude365-backup-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'.json';
   const json=JSON.stringify(arr,null,1);
@@ -1081,7 +1296,7 @@ async function exportData(){
   try{
     const file=new File([json],nome,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:'Backup Saúde 365'});
+      await navigator.share({files:[file],title:t('b_title')});
       return;
     }
   }catch(err){if(err&&err.name==='AbortError')return;/* usuário cancelou */}
@@ -1103,12 +1318,12 @@ function showCopyBox(json){
     ov=document.createElement('div');ov.id='copyOv';
     ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px';
     ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:16px;max-width:480px;width:100%">'+
-      '<b style="display:block;margin-bottom:8px">Copie o backup abaixo</b>'+
-      '<div style="font-size:13px;color:#5D6F6B;margin-bottom:8px">Selecione tudo, copie e cole em uma nota ou e-mail para guardar.</div>'+
+      '<b style="display:block;margin-bottom:8px">'+t('copyTitle')+'</b>'+
+      '<div style="font-size:13px;color:#5D6F6B;margin-bottom:8px">'+t('copyHint')+'</div>'+
       '<textarea id="copyTa" style="width:100%;height:180px;font-size:12px;font-family:monospace"></textarea>'+
       '<div style="display:flex;gap:8px;margin-top:10px">'+
-      '<button class="btn-ghost" style="flex:1" onclick="copyTaSel()">Copiar</button>'+
-      '<button class="btn-ghost" style="flex:1" onclick="document.getElementById(\'copyOv\').remove()">Fechar</button>'+
+      '<button class="btn-ghost" style="flex:1" onclick="copyTaSel()">'+t('copy')+'</button>'+
+      '<button class="btn-ghost" style="flex:1" onclick="document.getElementById(\'copyOv\').remove()">'+t('close')+'</button>'+
       '</div></div>';
     document.body.appendChild(ov);
   }
@@ -1120,8 +1335,8 @@ function copyTaSel(){
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value)}
     else{document.execCommand('copy')}
-    alert('Copiado! Cole em uma nota ou e-mail para guardar.');
-  }catch(e){alert('Selecione o texto e copie manualmente.')}
+    alert(t('copied'));
+  }catch(e){alert(t('copyManual'))}
 }
 function importData(inp){
   const f=inp.files[0];if(!f)return;
@@ -1131,10 +1346,10 @@ function importData(inp){
       const data=JSON.parse(r.result);
       if(!Array.isArray(data))throw 0;
       const cur=load();const ids=new Set(cur.map(e=>e.id));
-      let add=0;data.forEach(e=>{if(e&&e.id&&!ids.has(e.id)){cur.push(e);add++}});
+      let add=0;data.forEach(e=>{if(e&&e.id&&typeof e.ts==='number'&&!ids.has(e.id)){if(e.mental)e.mental=canon('mental',e.mental);if(e.sonoQ)e.sonoQ=canon('sonoQ',e.sonoQ);cur.push(e);ids.add(e.id);add++}});
       cur.sort((a,b)=>a.ts-b.ts);persist(cur);
-      alert(add+' registro(s) restaurado(s).');renderHome();
-    }catch(e){alert('Arquivo inválido. Use um backup gerado por este app.')}
+      alert(t('restored',add));renderHome();
+    }catch(e){alert(t('invalid'))}
   };
   r.readAsText(f);inp.value='';
 }
@@ -1144,7 +1359,7 @@ function applyTheme(t){
   document.documentElement.setAttribute('data-theme', t==='dark'?'dark':'light');
   try{localStorage.setItem('saude365_theme', t)}catch(e){}
   const btn=document.getElementById('themeToggleBtn');
-  if(btn)btn.textContent = t==='dark' ? '☀️ Modo claro' : '🌙 Modo escuro';
+  if(btn)btn.textContent = t==='dark' ? window.t('light') : window.t('dark');
   const mc=document.querySelector('meta[name="theme-color"]');
   if(mc)mc.setAttribute('content', t==='dark' ? '#0F1614' : '#0E7C6B');
 }
@@ -1156,7 +1371,8 @@ function toggleTheme(){
 }
 
 /* ---------- init ---------- */
-document.getElementById('todayLabel').textContent=fmtDia(new Date());
+applyLang();
+setOfflineStatus(t('offChecking'),null);
 applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
 renderHome();
 
@@ -1174,20 +1390,20 @@ if('serviceWorker' in navigator){
       .then(() => caches.open('saude365-shell-v2').then(c => c.keys()))
       .then(keys => {
         if(keys.length >= 3){
-          setOfflineStatus('✓ Pronto para uso offline', true);
+          setOfflineStatus(t('offReady'), true);
         }else{
-          setOfflineStatus('Preparando modo offline… recarregue em alguns segundos', null);
+          setOfflineStatus(t('offPrep'), null);
           setTimeout(() => {
             caches.open('saude365-shell-v2').then(c => c.keys()).then(k2 => {
-              setOfflineStatus(k2.length >= 3 ? '✓ Pronto para uso offline' : '⚠ Modo offline não confirmado — recarregue a página com internet', k2.length >= 3);
+              setOfflineStatus(k2.length >= 3 ? t('offReady') : t('offNotConf'), k2.length >= 3);
             });
           }, 3000);
         }
       })
-      .catch(() => setOfflineStatus('⚠ Modo offline indisponível neste navegador', false));
+      .catch(() => setOfflineStatus(t('offUnavail'), false));
   });
 }else{
-  setOfflineStatus('Este navegador não suporta modo offline', false);
+  setOfflineStatus(t('offNoSup'), false);
 }
 </script>
 </body>
